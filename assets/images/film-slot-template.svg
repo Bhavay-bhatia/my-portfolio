@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none" role="img" aria-labelledby="ftitle fdesc">
+  <title id="ftitle">Editable Video Edit Slot Preview</title>
+  <desc id="fdesc">Dark cinema frame placeholder ready for user video thumbnail and footage replacement.</desc>
+  <defs>
+    <linearGradient id="slotBg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070811"/>
+      <stop offset="55%" stop-color="#110E24"/>
+      <stop offset="100%" stop-color="#0A1328"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#slotBg)"/>
+  <circle cx="480" cy="270" r="190" fill="#8B5CF6" fill-opacity="0.09"/>
+  <rect x="0" y="0" width="960" height="44" fill="#040408"/>
+  <rect x="0" y="496" width="960" height="44" fill="#040408"/>
+  <path d="M80 270 L160 270 L185 225 L210 315 L238 205 L268 335 L296 245 L322 270 L638 270 L664 235 L692 310 L720 212 L750 326 L778 248 L802 270 L880 270" stroke="url(#waveGrad)" stroke-width="2.5" stroke-opacity="0.55" fill="none"/>
+  <text x="480" y="346" text-anchor="middle" fill="#CBD5E1" font-family="monospace" font-size="13">EDIT SLOT · READY FOR YOUR FOOTAGE</text>
+</svg>

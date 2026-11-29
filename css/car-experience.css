@@ -1,0 +1,473 @@
+/**
+ * CINEMATIC AUTOMOTIVE × EXPERIMENTAL 3D STYLES
+ * High-contrast Industrial Atmosphere matching BMW M4 & Wireframe References
+ */
+
+/* 3D Canvas Fixed Viewport */
+#car-canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+  background: transparent;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#car-canvas-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Master Scroll-Driven Timeline Track */
+#car-scroll-track {
+  position: relative;
+  width: 100%;
+  height: 480vh; /* Delivers fluid, cinematic pacing across all 6 phases */
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* Massive Editorial Typography Behind Vehicle */
+.car-hero-backdrop {
+  position: fixed;
+  top: 15vh;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  padding: 0 1.5rem;
+}
+
+.car-hero-kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.72rem, 1.2vw, 0.88rem);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: #C52B36;
+  margin-bottom: 0.85rem;
+}
+
+.car-hero-title {
+  font-family: "Syne", "Space Grotesk", sans-serif;
+  font-size: clamp(3.2rem, 9.5vw, 10.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  color: rgba(244, 244, 242, 0.16);
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(244, 244, 242, 0.32) 0%, rgba(197, 43, 54, 0.15) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 0 40px rgba(0, 0, 0, 0.95);
+}
+
+.car-hero-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.75rem, 1.4vw, 0.92rem);
+  letter-spacing: 0.14em;
+  color: rgba(199, 203, 208, 0.7);
+  text-transform: uppercase;
+  margin-top: 1.1rem;
+}
+
+/* HUD Overlay */
+.car-hud-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  padding: 2rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* HUD Top and Controls */
+.car-hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.car-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  pointer-events: auto;
+}
+
+/* Quality Profile Selector */
+.car-quality-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(14, 16, 20, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(197, 43, 54, 0.35);
+  border-radius: 999px;
+  padding: 0.25rem 0.4rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.quality-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  color: rgba(199, 203, 208, 0.7);
+  letter-spacing: 0.08em;
+  padding: 0 0.35rem 0 0.5rem;
+  user-select: none;
+}
+
+.quality-btn {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  color: #C7CBD0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quality-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.quality-btn.active {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #98121E, #C52B36);
+  box-shadow: 0 0 14px rgba(197, 43, 54, 0.65);
+}
+
+/* Interactive Assembly Prompt in Viewport */
+.car-assemble-stage {
+  position: fixed;
+  bottom: 16vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+}
+
+.car-assemble-stage.is-assembled,
+.car-assemble-stage.fade-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(20px);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.car-assemble-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.05rem 2.2rem;
+  border-radius: 999px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: rgba(14, 16, 20, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(197, 43, 54, 0.75);
+  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.9), 0 0 28px rgba(197, 43, 54, 0.45);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: visible;
+}
+
+.car-assemble-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: #F4F4F2;
+  background: linear-gradient(135deg, rgba(152, 18, 30, 0.85), rgba(197, 43, 54, 0.9));
+  box-shadow: 0 16px 45px -8px rgba(197, 43, 54, 0.8), 0 0 35px rgba(244, 244, 242, 0.35);
+}
+
+.assemble-pulse-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #C52B36;
+  box-shadow: 0 0 12px #C52B36;
+}
+
+.assemble-pulse-dot::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px solid #C52B36;
+  animation: pulseRing 1.8s infinite ease-out;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.assemble-text {
+  font-weight: 700;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.car-assemble-btn:hover .assemble-text {
+  color: #FFFFFF;
+  -webkit-background-clip: unset;
+}
+
+.assemble-arrow {
+  color: #C52B36;
+  font-size: 1.15rem;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.car-assemble-btn:hover .assemble-arrow {
+  transform: translate(2px, -2px);
+  color: #FFFFFF;
+}
+
+.assemble-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  color: rgba(199, 203, 208, 0.65);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 0.75rem;
+  text-align: center;
+  user-select: none;
+}
+
+.car-hud-telemetry {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: #F4F4F2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(8, 9, 11, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 43, 54, 0.45);
+  box-shadow: 0 0 24px rgba(158, 23, 35, 0.3);
+}
+
+.car-hud-telemetry::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #C52B36;
+  box-shadow: 0 0 10px #C52B36;
+  animation: hudPulse 1.8s infinite;
+}
+
+@keyframes hudPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.85); }
+}
+
+/* Skip Intro Action Button */
+.car-skip-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #F4F4F2;
+  background: rgba(18, 20, 24, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 43, 54, 0.3);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.car-skip-btn:hover {
+  background: rgba(158, 23, 35, 0.3);
+  border-color: #C52B36;
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(197, 43, 54, 0.35);
+}
+
+/* Bottom Scroll Engagement Indicator */
+.car-hud-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.car-hud-indicator {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 242, 0.85);
+  background: rgba(8, 9, 11, 0.8);
+  backdrop-filter: blur(10px);
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(197, 43, 54, 0.25);
+}
+
+.car-scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.car-scroll-line {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(180deg, #C52B36, transparent);
+  animation: scrollLineDrop 2.2s infinite ease-in-out;
+}
+
+@keyframes scrollLineDrop {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* High-Tech Scene Preloader */
+#car-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #08090B;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+}
+
+#car-loader.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.car-loader-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #F4F4F2;
+}
+
+.car-loader-track {
+  width: 220px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+#car-loader-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #9E1723, #C52B36, #F4F4F2);
+  box-shadow: 0 0 14px rgba(197, 43, 54, 0.85);
+  transition: width 0.2s ease;
+}
+
+#car-loader-pct {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Initial site header state (hidden during 3D car intro, fades in cleanly on phase 6) */
+.site-header {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.past-car-intro .site-header,
+body.no-webgl .site-header,
+.prefers-reduced-motion .site-header {
+  opacity: 1 !important;
+  pointer-events: all !important;
+}
+
+body.past-car-intro #car-canvas-container,
+body.past-car-intro .car-hud-overlay,
+body.past-car-intro .car-hero-backdrop,
+body.past-car-intro .car-assemble-stage {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* Reduced Motion & Mobile Tweaks */
+@media (max-width: 768px) {
+  .car-hud-overlay {
+    padding: 1.25rem;
+  }
+  
+  .car-hero-title {
+    font-size: 15vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #car-scroll-track {
+    height: 100vh;
+  }
+  
+  .car-hud-overlay {
+    display: none;
+  }
+}

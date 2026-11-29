@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhavay Bhatia | Video Editing Studio</title>
+  <meta
+    name="description"
+    content="Creative video editing showcase by Bhavay Bhatia featuring CapCut edits, DaVinci Resolve learning journey, editing workflow, and interactive before-and-after comparison."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/video-editing.css?v=3.2" />
+</head>
+<body class="standalone-video-studio">
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Studio Header -->
+  <header class="studio-header">
+    <div class="container studio-nav-inner">
+      <button
+        type="button"
+        class="mobile-toggle"
+        aria-label="Toggle studio navigation"
+        aria-expanded="false"
+        aria-controls="studio-nav"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="studio-nav" class="studio-nav" aria-label="Video Editing Sections">
+        <a href="#my-edits" class="studio-nav-link">My Edits</a>
+        <a href="#featured-edit" class="studio-nav-link">Featured</a>
+        <a href="#workflow" class="studio-nav-link">Workflow</a>
+        <a href="#tools" class="studio-nav-link">Tools</a>
+        <a href="#before-after" class="studio-nav-link">Before &amp; After</a>
+        <a href="#studio-footer" class="studio-nav-link">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero -->
+    <section id="studio-hero" class="studio-hero">
+      <div class="hero-cinema-bg" aria-hidden="true">
+        <div class="anamorphic-sweep"></div>
+        <div class="letterbox-top"></div>
+        <div class="letterbox-bottom"></div>
+      </div>
+
+      <div class="container studio-hero-grid">
+        <div>
+          <span class="studio-badge">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span>Creative Hobby · Visual Storytelling</span>
+          </span>
+          <h1 class="studio-hero-title">
+            Stories in Motion.<br />
+            <span class="cinema-gradient-text">Creativity Without Limits.</span>
+          </h1>
+
+          <!-- Workspace Switcher in Video Studio Hero -->
+          <div class="hero-workspace-row">
+            <div class="workspace-switcher" role="tablist" aria-label="Studio Workspace Switcher">
+              <a
+                href="index.html#aiml-studio"
+                role="tab"
+                class="workspace-tab"
+                aria-selected="false"
+                id="tab-aiml-link"
+              >
+                <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/>
+                </svg>
+                <span class="workspace-tab-label">AI/ML Studio</span>
+              </a>
+              <a
+                href="#studio-hero"
+                role="tab"
+                class="workspace-tab active"
+                aria-selected="true"
+                id="tab-video-link"
+              >
+                <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="23 7 16 12 23 17 23 7"/>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                <span class="workspace-tab-label">Video Studio</span>
+              </a>
+            </div>
+          </div>
+          <p class="studio-hero-sub">
+            Beyond code, I explore creativity through video editing and visual storytelling.
+          </p>
+          <p class="studio-hero-note">
+            I primarily edit in CapCut and am currently learning DaVinci Resolve, experimenting with
+            pacing, clean transitions, and cinematic presentation.
+          </p>
+          <div class="hero-btn-group">
+            <a href="#my-edits" class="btn-cinema">
+              <span>Explore My Work</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="index.html" class="btn-ghost">AI/ML Engineering Home</a>
+          </div>
+        </div>
+
+        <aside class="glass-panel cinema-monitor" aria-label="Studio timeline monitor preview">
+          <div class="monitor-bar">
+            <span>TIMELINE // SEQUENCE_MASTER</span>
+            <span>24 FPS · 16:9</span>
+          </div>
+          <div class="monitor-screen">
+            <img
+              src="assets/images/video-editing-preview.svg?v=3.2"
+              alt="Cinematic video editing timeline monitor preview"
+              width="960"
+              height="540"
+            />
+          </div>
+          <div class="waveform-bars" aria-hidden="true">
+            <span style="height: 35%"></span>
+            <span style="height: 70%"></span>
+            <span style="height: 55%"></span>
+            <span style="height: 92%"></span>
+            <span style="height: 45%"></span>
+            <span style="height: 82%"></span>
+            <span style="height: 60%"></span>
+            <span style="height: 96%"></span>
+            <span style="height: 50%"></span>
+            <span style="height: 78%"></span>
+            <span style="height: 40%"></span>
+            <span style="height: 88%"></span>
+            <span style="height: 64%"></span>
+            <span style="height: 42%"></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. My Edits — Horizontal Film-Strip Gallery -->
+    <section id="my-edits" class="studio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="cinema-kicker">01 / My Edits</p>
+            <h2 class="section-heading">Horizontal Film-Strip</h2>
+          </div>
+          <p class="section-sub">
+            Browse edit slots horizontally and click any frame to launch the video player overlay.
+            Easily swap thumbnails and clips in <code>js/video-edits-data.js</code>.
+          </p>
+        </div>
+
+        <div class="filmstrip-controls reveal">
+          <span class="filmstrip-hint">Scroll horizontally or use arrows · Click any frame to play</span>
+          <div class="filmstrip-arrows">
+            <button type="button" id="strip-prev" class="strip-nav-btn" aria-label="Scroll edits left">←</button>
+            <button type="button" id="strip-next" class="strip-nav-btn" aria-label="Scroll edits right">→</button>
+          </div>
+        </div>
+
+        <div class="filmstrip-housing reveal">
+          <div id="filmstrip-track" class="filmstrip-track" aria-label="Video edits film strip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Featured Edit -->
+    <section id="featured-edit" class="studio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="cinema-kicker">02 / Featured Edit</p>
+            <h2 class="section-heading">Spotlight Cut</h2>
+          </div>
+          <p class="section-sub">
+            Dedicated widescreen stage for your flagship edit, ready for local MP4 or YouTube/Vimeo embeds.
+          </p>
+        </div>
+
+        <div id="featured-edit-root" class="glass-panel featured-cinema-card reveal"></div>
+      </div>
+    </section>
+
+    <!-- 4. My Workflow -->
+    <section id="workflow" class="studio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="cinema-kicker">03 / My Workflow</p>
+            <h2 class="section-heading">From Raw Clips to Final Cut</h2>
+          </div>
+          <p class="section-sub">
+            My step-by-step creative pipeline for turning raw footage into a cohesive visual story.
+          </p>
+        </div>
+
+        <div class="workflow-track-wrap reveal">
+          <div class="workflow-rail" aria-hidden="true">
+            <div class="workflow-rail-pulse"></div>
+          </div>
+          <div id="workflow-grid" class="workflow-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Tools -->
+    <section id="tools" class="studio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="cinema-kicker">04 / Editing Tools</p>
+            <h2 class="section-heading">Software &amp; Learning Focus</h2>
+          </div>
+          <p class="section-sub">
+            An honest view of the tools I rely on today and what I am actively learning next.
+          </p>
+        </div>
+
+        <div class="tools-grid">
+          <article class="glass-panel tool-card reveal">
+            <div class="tool-head">
+              <h3>CapCut</h3>
+              <span class="tool-badge tool-badge--primary">Primary Editing Tool</span>
+            </div>
+            <p>
+              My go-to editor for assembling sequences, timing cuts to music, crafting smooth
+              transitions, keyframing motion, and building clean visual storytelling edits.
+            </p>
+            <div class="tool-focus-list">
+              <span class="tool-pill">Cutting &amp; Pacing</span>
+              <span class="tool-pill">Transitions</span>
+              <span class="tool-pill">Keyframes</span>
+              <span class="tool-pill">Audio Sync</span>
+            </div>
+          </article>
+
+          <article class="glass-panel tool-card reveal">
+            <div class="tool-head">
+              <h3>DaVinci Resolve</h3>
+              <span class="tool-badge tool-badge--learning">Currently Learning</span>
+            </div>
+            <p>
+              Currently exploring DaVinci Resolve to deepen my understanding of node-based color
+              grading, exposure balancing, color wheels, and cinematic look development.
+            </p>
+            <div class="tool-focus-list">
+              <span class="tool-pill">Color Grading</span>
+              <span class="tool-pill">Color Wheels &amp; Scopes</span>
+              <span class="tool-pill">Node Workflow</span>
+              <span class="tool-pill">Timeline Practice</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Before and After Comparison Slider -->
+    <section id="before-after" class="studio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="cinema-kicker">05 / Before &amp; After</p>
+            <h2 class="section-heading">Original Footage vs. Final Edit</h2>
+          </div>
+          <p class="section-sub">
+            Drag the divider across the frame to compare ungraded footage with a cinematic color grade
+            and letterbox presentation.
+          </p>
+        </div>
+
+        <div class="glass-panel compare-shell reveal">
+          <div id="compare-stage" class="compare-stage" aria-label="Before and after footage comparison">
+            <div class="compare-layer">
+              <img id="compare-before-img" src="assets/images/sample-before-raw.svg" alt="Original Footage (Sample)" width="960" height="540" />
+            </div>
+            <div id="compare-after" class="compare-layer compare-after">
+              <img id="compare-after-img" src="assets/images/sample-after-graded.svg" alt="Final Edited Grade (Sample)" width="960" height="540" />
+            </div>
+            <div id="compare-handle" class="compare-handle" aria-hidden="true">
+              <span class="compare-knob">◄►</span>
+            </div>
+          </div>
+
+          <div class="compare-range-row">
+            <label for="compare-range" class="filmstrip-hint">Comparison Split</label>
+            <input
+              id="compare-range"
+              class="compare-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Adjust before and after comparison slider"
+            />
+          </div>
+          <p id="compare-note" class="compare-note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer id="studio-footer" class="studio-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <p class="cinema-kicker">06 / End Credits</p>
+          <h2 class="footer-headline">Every Frame Tells a Story.</h2>
+          <p class="section-sub">
+            Always open to creative experiments, feedback, and sharing edits alongside software projects.
+          </p>
+        </div>
+
+        <div class="footer-socials">
+          <a href="mailto:bhavaybhatia1153@gmail.com" class="btn-ghost">Email</a>
+          <a href="https://github.com/Bhavay-bhatia" target="_blank" rel="noopener noreferrer" class="btn-ghost">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn ↗</a>
+          <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="btn-ghost">Twitter / X ↗</a>
+          <a href="index.html" class="btn-cinema">← Back to Main Portfolio</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span id="studio-year"></span> Bhavay Bhatia — Video Editing Studio</p>
+        <a href="#studio-hero" class="filmstrip-hint">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Large Video Player Overlay -->
+  <div id="video-modal" class="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" aria-hidden="true">
+    <div class="video-modal-dialog">
+      <div class="video-modal-head">
+        <div>
+          <p id="video-modal-kicker" class="cinema-kicker" style="margin-bottom: 0.2rem;">Edit Preview</p>
+          <h3 id="video-modal-title">Edit Title</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-video-modal aria-label="Close video player">×</button>
+      </div>
+      <div id="video-modal-stage" class="video-stage"></div>
+      <p id="video-modal-note" class="video-slot-banner"></p>
+      <p id="video-modal-desc" class="section-sub" style="max-width: 100%;"></p>
+    </div>
+  </div>
+
+  <script src="js/video-edits-data.js?v=3.2"></script>
+  <script src="js/video-editing.js?v=3.2"></script>
+</body>
+</html>

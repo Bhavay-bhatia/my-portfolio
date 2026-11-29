@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <ellipse cx="64" cy="30" rx="40" ry="14" fill="#FFD21F"/>
+  <path d="M24 30v26c0 7.73 17.91 14 40 14s40-6.27 40-14V30c0 7.73-17.91 14-40 14S24 37.73 24 30Z" fill="#FF9800"/>
+  <path d="M24 62v26c0 7.73 17.91 14 40 14s40-6.27 40-14V62c0 7.73-17.91 14-40 14S24 69.73 24 62Z" fill="#FF5500"/>
+  <text x="64" y="118" text-anchor="middle" fill="#FFE14D" font-family="monospace" font-size="18" font-weight="800">SQL</text>
+</svg>

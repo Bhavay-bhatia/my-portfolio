@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none" role="img" aria-labelledby="atitle adesc">
+  <title id="atitle">Sample Final Color-Graded Cinematic Frame</title>
+  <desc id="adesc">Cinematic graded version of the sample architectural skyline frame featuring purple and electric-blue highlights, deepened contrast, glow, and 2.39:1 letterbox framing.</desc>
+  <defs>
+    <linearGradient id="gradedSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050714"/>
+      <stop offset="48%" stop-color="#1E143B"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="sunFlare" cx="0.75" cy="0.28" r="0.42">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#3B82F6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050714" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gradedRoad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1124"/>
+      <stop offset="100%" stop-color="#03040A"/>
+    </linearGradient>
+    <linearGradient id="anamorphicBeam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#60A5FA" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Graded Sky -->
+  <rect width="960" height="540" fill="url(#gradedSky)"/>
+  <rect width="960" height="540" fill="url(#sunFlare)"/>
+  <circle cx="720" cy="145" r="54" fill="#C4B5FD" fill-opacity="0.88"/>
+  <rect x="440" y="143" width="500" height="4" fill="url(#anamorphicBeam)"/>
+
+  <!-- High-Contrast Silhouettes -->
+  <path d="M0 320 L160 270 L320 305 L520 260 L720 298 L960 255 L960 360 L0 360 Z" fill="#110D24"/>
+  <g fill="#070A16" stroke="#3B82F6" stroke-opacity="0.35" stroke-width="1">
+    <rect x="110" y="210" width="52" height="150"/>
+    <rect x="176" y="175" width="64" height="185"/>
+    <rect x="258" y="232" width="44" height="128"/>
+    <rect x="590" y="195" width="58" height="165"/>
+    <rect x="664" y="160" width="70" height="200"/>
+    <rect x="752" y="220" width="48" height="140"/>
+  </g>
+
+  <!-- Reflective Road & Neon Center Line -->
+  <rect y="360" width="960" height="180" fill="url(#gradedRoad)"/>
+  <polygon points="430,360 530,360 720,540 240,540" fill="#0D142B"/>
+  <line x1="480" y1="368" x2="480" y2="540" stroke="#38BDF8" stroke-width="4" stroke-dasharray="18 16"/>
+
+  <!-- Cinema Letterbox Bars -->
+  <rect x="0" y="0" width="960" height="56" fill="#030307"/>
+  <rect x="0" y="484" width="960" height="56" fill="#030307"/>
+
+  <!-- Sample Label -->
+  <rect x="656" y="72" width="276" height="30" rx="8" fill="#0B0F22" fill-opacity="0.86" stroke="#8B5CF6" stroke-opacity="0.55"/>
+  <text x="672" y="91" fill="#DDD6FE" font-family="monospace" font-size="12" font-weight="600">FINAL EDIT · GRADED + LETTERBOX</text>
+</svg>

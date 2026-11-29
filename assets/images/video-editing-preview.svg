@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none" role="img" aria-labelledby="vtitle vdesc">
+  <title id="vtitle">Futuristic Neon Purple Video Editing Timeline Preview</title>
+  <desc id="vdesc">Dark futuristic neon purple NLE editing timeline preview showing multi-track video clips, audio waveform, color grading scopes, and transition markers.</desc>
+  <defs>
+    <linearGradient id="vBg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06040A"/>
+      <stop offset="50%" stop-color="#0E081D"/>
+      <stop offset="100%" stop-color="#07050E"/>
+    </linearGradient>
+    <linearGradient id="clipPurple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="clipMagenta" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D946EF"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="clipViolet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#B026FF"/>
+    </linearGradient>
+    <linearGradient id="frameGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D946EF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.26"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="960" height="540" rx="18" fill="url(#vBg)"/>
+  <circle cx="760" cy="140" r="170" fill="#A855F7" fill-opacity="0.12"/>
+  <circle cx="220" cy="390" r="170" fill="#D946EF" fill-opacity="0.09"/>
+
+  <!-- Editor Window -->
+  <rect x="38" y="34" width="884" height="472" rx="16" fill="#0A0614" fill-opacity="0.94" stroke="#4C1D95" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Top Toolbar -->
+  <rect x="38" y="34" width="884" height="44" rx="16" fill="#120A24"/>
+  <rect x="38" y="64" width="884" height="14" fill="#120A24"/>
+  <line x1="38" y1="78" x2="922" y2="78" stroke="#3B1869" stroke-opacity="0.6"/>
+  <circle cx="66" cy="56" r="5" fill="#D946EF" fill-opacity="0.85"/>
+  <circle cx="84" cy="56" r="5" fill="#A855F7" fill-opacity="0.85"/>
+  <circle cx="102" cy="56" r="5" fill="#38BDF8" fill-opacity="0.85"/>
+  <text x="130" y="60" fill="#F8F7FF" font-family="monospace" font-size="12" font-weight="700">SEQUENCE_01 // CYBER_CUT.PRPROJ</text>
+  <text x="792" y="60" fill="#D8B4FE" font-family="monospace" font-size="11.5">00:01:14:18 · 60FPS</text>
+
+  <!-- Program Monitor -->
+  <rect x="64" y="98" width="540" height="226" rx="12" fill="#06040A" stroke="#3B1869" stroke-opacity="0.5"/>
+  <rect x="78" y="112" width="512" height="198" rx="8" fill="url(#frameGlow)"/>
+  <!-- Letterbox Cinema Bars -->
+  <rect x="78" y="112" width="512" height="22" rx="4" fill="#040207" fill-opacity="0.9"/>
+  <rect x="78" y="288" width="512" height="22" rx="4" fill="#040207" fill-opacity="0.9"/>
+  <circle cx="334" cy="211" r="30" fill="#100A20" fill-opacity="0.88" stroke="#D946EF" stroke-width="1.5"/>
+  <polygon points="328,199 348,211 328,223" fill="#D946EF"/>
+  <text x="96" y="127" fill="#C084FC" font-family="monospace" font-size="10">REC.709 · ANAMORPHIC 2.39:1</text>
+  <text x="488" y="127" fill="#A855F7" font-family="monospace" font-size="10">BEAT SYNC ON</text>
+
+  <!-- Color Grading & Audio Scope Panel -->
+  <rect x="622" y="98" width="276" height="226" rx="12" fill="#0F091F" stroke="#3B1869" stroke-opacity="0.55"/>
+  <text x="642" y="124" fill="#F8F7FF" font-family="monospace" font-size="11" font-weight="700">COLOR &amp; PACING</text>
+  <circle cx="688" cy="184" r="32" stroke="#9333EA" stroke-opacity="0.75" stroke-width="2" fill="#0A0614"/>
+  <circle cx="696" cy="178" r="5" fill="#D946EF"/>
+  <circle cx="766" cy="184" r="32" stroke="#A855F7" stroke-opacity="0.75" stroke-width="2" fill="#0A0614"/>
+  <circle cx="760" cy="188" r="5" fill="#C084FC"/>
+  <circle cx="844" cy="184" r="32" stroke="#7C3AED" stroke-opacity="0.75" stroke-width="2" fill="#0A0614"/>
+  <circle cx="848" cy="176" r="5" fill="#38BDF8"/>
+  <text x="668" y="238" fill="#C084FC" font-family="monospace" font-size="10">LIFT</text>
+  <text x="744" y="238" fill="#C084FC" font-family="monospace" font-size="10">GAMMA</text>
+  <text x="826" y="238" fill="#C084FC" font-family="monospace" font-size="10">GAIN</text>
+  <rect x="642" y="260" width="236" height="44" rx="8" fill="#07040D" stroke="#3B1869"/>
+  <path d="M654 282 L672 282 L680 268 L690 296 L702 272 L714 292 L724 278 L738 282 L764 282 L774 266 L786 298 L798 274 L810 288 L822 282 L866 282" stroke="#D946EF" stroke-width="2" fill="none"/>
+
+  <!-- Multi-Track Timeline -->
+  <rect x="64" y="342" width="834" height="146" rx="12" fill="#0B0716" stroke="#3B1869" stroke-opacity="0.5"/>
+  <text x="82" y="366" fill="#A855F7" font-family="monospace" font-size="10">V2</text>
+  <text x="82" y="402" fill="#A855F7" font-family="monospace" font-size="10">V1</text>
+  <text x="82" y="440" fill="#A855F7" font-family="monospace" font-size="10">A1</text>
+  <text x="82" y="472" fill="#A855F7" font-family="monospace" font-size="10">FX</text>
+
+  <!-- Timeline Clips -->
+  <rect x="116" y="350" width="176" height="24" rx="6" fill="url(#clipMagenta)" fill-opacity="0.9"/>
+  <rect x="304" y="350" width="210" height="24" rx="6" fill="url(#clipPurple)" fill-opacity="0.85"/>
+  <rect x="530" y="350" width="160" height="24" rx="6" fill="url(#clipViolet)" fill-opacity="0.85"/>
+
+  <rect x="116" y="384" width="240" height="26" rx="6" fill="url(#clipViolet)" fill-opacity="0.92"/>
+  <rect x="364" y="384" width="190" height="26" rx="6" fill="url(#clipMagenta)" fill-opacity="0.92"/>
+  <rect x="562" y="384" width="314" height="26" rx="6" fill="url(#clipPurple)" fill-opacity="0.9"/>
+
+  <rect x="116" y="422" width="760" height="24" rx="6" fill="#150C2A" stroke="#7C3AED" stroke-opacity="0.5"/>
+  <path d="M128 434 L160 434 L170 426 L180 442 L192 428 L206 438 L240 434 L310 434 L322 425 L334 443 L348 430 L380 434 L500 434 L512 426 L524 442 L538 429 L560 434 L860 434" stroke="#C084FC" stroke-width="1.6" fill="none"/>
+
+  <rect x="210" y="456" width="130" height="18" rx="5" fill="#A855F7" fill-opacity="0.36" stroke="#C084FC" stroke-opacity="0.7"/>
+  <rect x="480" y="456" width="165" height="18" rx="5" fill="#D946EF" fill-opacity="0.36" stroke="#D946EF" stroke-opacity="0.7"/>
+
+  <!-- Playhead -->
+  <line x1="446" y1="342" x2="446" y2="488" stroke="#D946EF" stroke-width="2"/>
+  <polygon points="439,342 453,342 446,352" fill="#D946EF"/>
+</svg>

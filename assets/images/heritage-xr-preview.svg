@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none" role="img" aria-labelledby="htitle hdesc">
+  <title id="htitle">Heritage XR — WebXR Monument Intelligence &amp; Tourist Safety Preview</title>
+  <desc id="hdesc">Stylized ancient temple monument architecture overlaid with cyan 3D wireframe mesh, WebXR scanning reticle, multilingual audio indicator, and safe corridor HUD.</desc>
+  <defs>
+    <linearGradient id="hBg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050814"/>
+      <stop offset="52%" stop-color="#0A1328"/>
+      <stop offset="100%" stop-color="#130D24"/>
+    </linearGradient>
+    <radialGradient id="cyanAura" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#050814" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#292524" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="wireCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" rx="18" fill="url(#hBg)"/>
+  <ellipse cx="480" cy="275" rx="340" ry="210" fill="url(#cyanAura)"/>
+
+  <!-- Perspective 3D Ground Grid -->
+  <g stroke="#00E5FF" stroke-opacity="0.16" stroke-width="1">
+    <path d="M80 470 L880 470 M130 435 L830 435 M180 405 L780 405 M230 380 L730 380"/>
+    <path d="M480 370 L480 510 M400 370 L320 510 M560 370 L640 510 M320 370 L160 510 M640 370 L800 510"/>
+  </g>
+
+  <!-- Monument Architectural Silhouette (Temple Mandapa & Shikara) -->
+  <g fill="url(#stoneGrad)" stroke="#44403C" stroke-width="1">
+    <!-- Stepped Plinth -->
+    <rect x="240" y="388" width="480" height="24" rx="3"/>
+    <rect x="266" y="366" width="428" height="22" rx="2"/>
+    <!-- Colonnade Pillars -->
+    <rect x="292" y="236" width="26" height="130"/>
+    <rect x="368" y="236" width="26" height="130"/>
+    <rect x="467" y="236" width="26" height="130"/>
+    <rect x="566" y="236" width="26" height="130"/>
+    <rect x="642" y="236" width="26" height="130"/>
+    <!-- Entablature / Cornice -->
+    <rect x="274" y="212" width="412" height="24" rx="3"/>
+    <!-- Tiered Vimana / Gopuram -->
+    <polygon points="318,212 642,212 612,174 348,174"/>
+    <polygon points="358,174 602,174 574,140 386,140"/>
+    <polygon points="400,140 560,140 530,108 430,108"/>
+    <polygon points="444,108 516,108 480,74"/>
+  </g>
+
+  <!-- Luminous 3D Cyan Wireframe Reconstruction Overlay -->
+  <g stroke="url(#wireCyan)" stroke-width="1.35" stroke-opacity="0.9">
+    <!-- Wireframe Vimana & Mesh -->
+    <polygon points="480,74 444,108 516,108" fill="none"/>
+    <polygon points="430,108 530,108 560,140 400,140" fill="none"/>
+    <polygon points="386,140 574,140 602,174 358,174" fill="none"/>
+    <polygon points="348,174 612,174 642,212 318,212" fill="none"/>
+    <line x1="480" y1="74" x2="480" y2="212"/>
+    <line x1="444" y1="108" x2="400" y2="140"/>
+    <line x1="516" y1="108" x2="560" y2="140"/>
+    <line x1="400" y1="140" x2="358" y2="174"/>
+    <line x1="560" y1="140" x2="602" y2="174"/>
+    <line x1="358" y1="174" x2="318" y2="212"/>
+    <line x1="602" y1="174" x2="642" y2="212"/>
+    <!-- Pillar Wireframes -->
+    <rect x="292" y="236" width="26" height="130" fill="none"/>
+    <line x1="292" y1="236" x2="318" y2="366"/>
+    <rect x="467" y="236" width="26" height="130" fill="none"/>
+    <line x1="467" y1="236" x2="493" y2="366"/>
+    <rect x="642" y="236" width="26" height="130" fill="none"/>
+    <line x1="642" y1="236" x2="668" y2="366"/>
+    <rect x="274" y="212" width="412" height="24" fill="none"/>
+  </g>
+
+  <!-- Wireframe Vertices -->
+  <g fill="#00E5FF">
+    <circle cx="480" cy="74" r="3.5"/>
+    <circle cx="444" cy="108" r="2.5"/>
+    <circle cx="516" cy="108" r="2.5"/>
+    <circle cx="318" cy="212" r="2.5"/>
+    <circle cx="642" cy="212" r="2.5"/>
+    <circle cx="292" cy="236" r="2.5"/>
+    <circle cx="668" cy="236" r="2.5"/>
+  </g>
+
+  <!-- WebXR Scanner Reticle -->
+  <g stroke="#00E5FF" stroke-opacity="0.75" stroke-width="1.5">
+    <path d="M210 110 H244 M210 110 V144"/>
+    <path d="M750 110 H716 M750 110 V144"/>
+    <path d="M210 420 H244 M210 420 V386"/>
+    <path d="M750 420 H716 M750 420 V386"/>
+    <line x1="226" y1="268" x2="734" y2="268" stroke-dasharray="6 6" stroke-opacity="0.5"/>
+  </g>
+
+  <!-- HUD Cards -->
+  <rect x="42" y="34" width="260" height="86" rx="12" fill="#070D1D" fill-opacity="0.88" stroke="#00E5FF" stroke-opacity="0.4"/>
+  <text x="60" y="59" fill="#00E5FF" font-family="monospace" font-size="11" font-weight="700">WEBXR 3D RECONSTRUCTION</text>
+  <text x="60" y="81" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">Three.js Wireframe Mesh</text>
+  <text x="60" y="102" fill="#94A3B8" font-family="monospace" font-size="10.5">OrbitControls · 0x00E5FF</text>
+
+  <rect x="658" y="34" width="260" height="86" rx="12" fill="#070D1D" fill-opacity="0.88" stroke="#8B5CF6" stroke-opacity="0.45"/>
+  <text x="676" y="59" fill="#C4B5FD" font-family="monospace" font-size="11" font-weight="700">8-LANGUAGE STORYTELLING</text>
+  <text x="676" y="81" fill="#F8FAFC" font-family="sans-serif" font-size="13" font-weight="600">EN · HI · TA · TE · KN · BN · ES · FR</text>
+  <text x="676" y="102" fill="#94A3B8" font-family="monospace" font-size="10.5">Web Speech API Narration</text>
+
+  <rect x="42" y="438" width="276" height="68" rx="12" fill="#070D1D" fill-opacity="0.9" stroke="#3B82F6" stroke-opacity="0.45"/>
+  <text x="60" y="463" fill="#60A5FA" font-family="monospace" font-size="10.5" font-weight="700">SAFE TOURIST CORRIDOR (DEMO)</text>
+  <text x="60" y="486" fill="#E2E8F0" font-family="sans-serif" font-size="12">Helplines · Police Info · SOS UI</text>
+
+  <rect x="642" y="438" width="276" height="68" rx="12" fill="#070D1D" fill-opacity="0.9" stroke="#00E5FF" stroke-opacity="0.4"/>
+  <text x="660" y="463" fill="#22D3EE" font-family="monospace" font-size="10.5" font-weight="700">GOOGLE MAPS &amp; LEAFLET</text>
+  <text x="660" y="486" fill="#E2E8F0" font-family="sans-serif" font-size="12">Streets · Terrain · Satellite Views</text>
+</svg>

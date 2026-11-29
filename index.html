@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhavay Bhatia | AI/ML Engineer &amp; Creative Technologist</title>
+  <meta name="description"
+    content="Portfolio of Bhavay Bhatia — aspiring AI/ML Engineer, Software Developer, and Creative Video Editor featuring Python, FastAPI, WebXR, and cinematic storytelling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=3.2" />
+  <link rel="stylesheet" href="css/video-editing.css?v=3.2" />
+  <link rel="stylesheet" href="css/car-experience.css?v=3.2" />
+</head>
+
+<body>
+  <!-- 3D Automotive Scene Loader -->
+  <div id="car-loader" aria-live="polite">
+    <div class="car-loader-title">INITIALIZING AUTOMOTIVE SCENE</div>
+    <div class="car-loader-track">
+      <div id="car-loader-bar"></div>
+    </div>
+    <div id="car-loader-pct">0%</div>
+    <button type="button" id="car-loader-skip" class="car-skip-btn" style="margin-top: 1.2rem; pointer-events: auto;">Skip Intro ↗</button>
+  </div>
+  <script>
+    /* Immediate ticker & safety watchdog: guarantees 0% never freezes and user can skip instantly */
+    (function () {
+      var pct = 0;
+      var bar = document.getElementById('car-loader-bar');
+      var txt = document.getElementById('car-loader-pct');
+      var skip = document.getElementById('car-loader-skip');
+      var loader = document.getElementById('car-loader');
+      
+      var ticker = setInterval(function () {
+        if (pct < 88) {
+          pct += Math.floor(Math.random() * 10) + 7;
+          if (pct > 88) pct = 88;
+          if (bar) bar.style.width = pct + '%';
+          if (txt) txt.textContent = pct + '%';
+        }
+      }, 110);
+
+      window.__dismissCarLoader = function () {
+        clearInterval(ticker);
+        if (bar) bar.style.width = '100%';
+        if (txt) txt.textContent = '100%';
+        setTimeout(function () {
+          if (loader) loader.classList.add('fade-out');
+        }, 180);
+      };
+
+      if (skip) {
+        skip.addEventListener('click', function (e) {
+          e.stopPropagation();
+          window.__dismissCarLoader();
+          document.body.classList.add('past-car-intro');
+        });
+      }
+
+      /* Ultimate 3.2s failsafe - ensures page always unveils seamlessly */
+      setTimeout(function () {
+        if (loader && !loader.classList.contains('fade-out')) {
+          window.__dismissCarLoader();
+        }
+      }, 3200);
+    })();
+  </script>
+
+  <!-- Fixed 3D Canvas Viewport -->
+  <div id="car-canvas-container" aria-hidden="true"></div>
+
+  <!-- Massive Editorial Typography Behind 3D Coupe (Matte Red Automotive Experience) -->
+  <div id="car-bg-text" class="car-hero-backdrop" aria-hidden="true">
+    <span class="car-hero-kicker">00 // AUTOMOTIVE SHOWROOM × DARK FUTURISTIC CRIMSON</span>
+    <h1 class="car-hero-title">A VISION IN<br />ENGINEERING</h1>
+    <span class="car-hero-sub">PRECISION AUTOMOTIVE DESIGN × INTELLIGENT COMPUTATION</span>
+  </div>
+
+  <!-- Interactive Assembly Prompt Floating in Viewport -->
+  <div id="car-assemble-stage" class="car-assemble-stage">
+    <button id="car-assemble-btn" class="car-assemble-btn" type="button" aria-label="Click to assemble the 3D sports coupe">
+      <span class="assemble-pulse-dot" aria-hidden="true"></span>
+      <span class="assemble-text">CLICK TO ASSEMBLE</span>
+      <span class="assemble-arrow" aria-hidden="true">↗</span>
+    </button>
+    <p class="assemble-hint">INTERACTIVE 3D CHASSIS RIG · CLICK TO TRIGGER PRECISION FIT</p>
+  </div>
+
+  <!-- High-Tech HUD Overlays (Telemetry, Quality Profile Selector & Skip Control) -->
+  <div class="car-hud-overlay">
+    <div class="car-hud-top">
+      <div id="car-hud-telemetry" class="car-hud-telemetry">
+        SHOWROOM // LUMINOUS WIREFRAME // iGPU BASELINE
+      </div>
+      <div class="car-hud-controls">
+        <div class="car-quality-selector" role="group" aria-label="Graphics Profile Selector">
+          <span class="quality-label">GPU:</span>
+          <button type="button" class="quality-btn active" data-quality="low" title="Optimized for Intel UHD/Iris Xe/AMD Integrated GPU">LOW (iGPU)</button>
+          <button type="button" class="quality-btn" data-quality="medium" title="Balanced detail and performance">MED</button>
+          <button type="button" class="quality-btn" data-quality="high" title="Maximum reflections & details">HIGH</button>
+        </div>
+        <button id="car-skip-btn" class="car-skip-btn" type="button" aria-label="Skip 3D Intro to Portfolio Content">
+          Skip Intro ↗
+        </button>
+      </div>
+    </div>
+    <div class="car-hud-bottom">
+      <span id="car-hud-indicator" class="car-hud-indicator">CLICK "CLICK TO ASSEMBLE" TO ENGAGE CHASSIS</span>
+      <div id="car-scroll-cue" class="car-scroll-cue" style="opacity: 0; pointer-events: none;">
+        <div class="car-scroll-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Scroll-Driven Timeline Track (480vh for 6-Phase Choreography) -->
+  <div id="car-scroll-track" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar (Centered) -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false"
+        aria-controls="primary-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primary-nav" class="nav-wrap" aria-label="Primary Navigation">
+        <!-- AI/ML Studio Links -->
+        <div class="nav-list nav-list-aiml" data-nav-group="aiml">
+          <span class="nav-indicator" aria-hidden="true"></span>
+          <a href="#hero" class="nav-link active">Home</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#skills" class="nav-link">Skills</a>
+          <a href="#projects" class="nav-link">Projects</a>
+          <a href="#achievements" class="nav-link">Achievements</a>
+          <a href="#learning" class="nav-link">Learning</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </div>
+        <!-- Video Studio Links -->
+        <div class="nav-list nav-list-video" data-nav-group="video" hidden>
+          <span class="nav-indicator" aria-hidden="true"></span>
+          <a href="#studio-hero" class="nav-link">Intro</a>
+          <a href="#my-edits" class="nav-link">My Edits</a>
+          <a href="#featured-edit" class="nav-link">Featured</a>
+          <a href="#workflow" class="nav-link">Workflow</a>
+          <a href="#tools" class="nav-link">Tools</a>
+          <a href="#before-after" class="nav-link">Before &amp; After</a>
+          <a href="#studio-footer" class="nav-link">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- WORKSPACE 01: AI/ML Engineering Studio -->
+    <div id="workspace-aiml" class="workspace-panel is-active" role="tabpanel" aria-labelledby="tab-aiml">
+      <!-- 1. Main Hero: Cinematic Three-Part Editorial Composition -->
+      <section id="hero" class="hero-section">
+        <canvas id="neural-canvas" class="neural-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-stage-glow" aria-hidden="true"></div>
+
+        <!-- Layer 1: Background Oversized Editorial Typography (Behind Portrait) -->
+        <div class="hero-backdrop-typography" aria-hidden="true">
+          <div class="backdrop-row backdrop-row-1">BUILDING INTELLIGENCE</div>
+          <div class="backdrop-row backdrop-row-2">ENGINEERING THE FUTURE</div>
+        </div>
+
+        <!-- Layer 2 & 3: Three-Part Cinematic Composition -->
+        <div class="hero-editorial-container">
+          <div class="hero-editorial-grid">
+
+            <!-- LEFT — MY NAME & IDENTITY -->
+            <div class="editorial-col editorial-left">
+              <div class="editorial-meta-row">
+                <span class="editorial-pill">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span>Portfolio // 2026</span>
+                </span>
+              </div>
+
+              <div class="editorial-name-block">
+                <span class="editorial-name-lead">Hello, I'm</span>
+                <h1 class="editorial-name">
+                  <span class="name-first">Bhavay</span>
+                  <span class="name-last">Bhatia</span>
+                </h1>
+                <p class="editorial-role-tag">AI/ML Engineer &amp; Software Developer</p>
+              </div>
+
+              <!-- Workspace Switcher (Preserved) -->
+              <div class="editorial-workspace-row">
+                <div class="workspace-switcher" role="tablist" aria-label="Studio Workspace Switcher">
+                  <button type="button" role="tab" class="workspace-tab active" data-workspace="aiml" aria-selected="true"
+                    aria-controls="workspace-aiml" id="tab-aiml">
+                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      aria-hidden="true">
+                      <path
+                        d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                    </svg>
+                    <span class="workspace-tab-label">AI/ML Studio</span>
+                  </button>
+                  <button type="button" role="tab" class="workspace-tab" data-workspace="video" aria-selected="false"
+                    aria-controls="workspace-video" id="tab-video">
+                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      aria-hidden="true">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    <span class="workspace-tab-label">Video Studio</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Actions & Socials (Preserved) -->
+              <div class="editorial-actions">
+                <div class="editorial-cta-group">
+                  <a href="#projects" class="btn-primary">
+                    <span>Explore Projects</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+
+                  <button type="button" class="btn-secondary" data-open-modal="resume-modal">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>Resume</span>
+                  </button>
+                </div>
+
+                <div class="hero-socials">
+                  <a href="https://github.com/Bhavay-bhatia" target="_blank" rel="noopener noreferrer" class="icon-btn"
+                    aria-label="GitHub" title="GitHub Profile">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path
+                        d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                    </svg>
+                  </a>
+
+                  <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="icon-btn"
+                    aria-label="LinkedIn" title="LinkedIn Profile">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path
+                        d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.64h.05c.53-1 1.82-2.06 3.75-2.06 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21h-4V9Z" />
+                    </svg>
+                  </a>
+
+                  <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="icon-btn"
+                    aria-label="Twitter / X" title="Twitter / X Profile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                  </a>
+
+                  <a href="mailto:bhavaybhatia1153@gmail.com" class="icon-btn"
+                    aria-label="Email" title="Send Email">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2"/>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- CENTRE — MY PORTRAIT (DOMINANT FOREGROUND ELEMENT) -->
+            <div class="editorial-col editorial-center" aria-label="Bhavay Bhatia Cinematic Portrait">
+              <div class="portrait-stage-glow" aria-hidden="true"></div>
+              <div class="portrait-stage-wrap">
+                <picture class="portrait-picture">
+                  <source srcset="assets/images/bhavay-portrait-cinematic.webp" type="image/webp" />
+                  <img src="assets/images/bhavay-portrait-cinematic.png" alt="Bhavay Bhatia — AI/ML Engineer &amp; Software Developer"
+                    class="portrait-cinematic-img" width="905" height="1024" loading="eager" fetchpriority="high" />
+                </picture>
+              </div>
+            </div>
+
+            <!-- RIGHT — PERSONAL QUOTE (FREE-FLOATING EDITORIAL TYPOGRAPHY) -->
+            <div class="editorial-col editorial-right">
+              <div class="editorial-quote-free">
+                <div class="editorial-quote-lead">
+                  <span class="editorial-quote-kicker">01 // PHILOSOPHY</span>
+                  <span class="editorial-quote-line" aria-hidden="true"></span>
+                </div>
+                <blockquote class="editorial-quote-text">
+                  <span class="quote-mark" aria-hidden="true">“</span>Engineering practical, intelligent software — transforming ideas into systems that solve real-world problems.
+                </blockquote>
+                <div class="editorial-quote-author">
+                  <span class="editorial-quote-author-name">Bhavay Bhatia</span>
+                  <span class="editorial-quote-author-title">Core Fundamentals · AI/ML Systems</span>
+                </div>
+                <div class="editorial-quote-tags">
+                  <span class="editorial-tag">
+                    <span class="pulse-amber-dot" aria-hidden="true"></span>
+                    <span>Active // SIH Finalist</span>
+                  </span>
+                  <span class="editorial-tag">Python · C++ · FastAPI</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <a href="#about" class="scroll-indicator" aria-label="Scroll to About Me">
+          <span class="scroll-mouse" aria-hidden="true">
+            <span class="scroll-wheel"></span>
+          </span>
+          <span>Scroll</span>
+        </a>
+      </section>
+
+      <!-- 2. About Me -->
+      <section id="about" class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">01 / About Me</p>
+              <h2 class="section-title">Engineering practical, intelligent software.</h2>
+            </div>
+            <p class="section-lead">
+              Computer Science student grounded in core fundamentals and focused on growing into AI/ML engineering.
+            </p>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-copy reveal">
+              <p>
+                I'm a Computer Science student passionate about programming, technology and artificial
+                intelligence. I enjoy transforming ideas into practical applications and exploring how
+                intelligent systems can solve real-world problems.
+              </p>
+              <p>
+                I'm continuously improving my programming and problem-solving skills while exploring
+                Artificial Intelligence and Machine Learning.
+              </p>
+
+              <div class="about-pillars">
+                <div class="mini-stat-card">
+                  <span>DISCIPLINE</span>
+                  <strong>Computer Science</strong>
+                </div>
+                <div class="mini-stat-card">
+                  <span>FOUNDATIONS</span>
+                  <strong>DSA · OOP · DBMS</strong>
+                </div>
+                <div class="mini-stat-card">
+                  <span>DIRECTION</span>
+                  <strong>AI &amp; ML Engineering</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card pipeline-card reveal" aria-label="Engineering architecture flow">
+              <div class="pipeline-step">
+                <span class="step-badge">01</span>
+                <div>
+                  <strong>Core Logic &amp; Algorithms</strong>
+                  <span>Python, C, C++, Data Structures &amp; Algorithms</span>
+                </div>
+              </div>
+              <div class="pipeline-line" aria-hidden="true"></div>
+              <div class="pipeline-step">
+                <span class="step-badge">02</span>
+                <div>
+                  <strong>APIs &amp; Data Infrastructure</strong>
+                  <span>FastAPI, Flask, PostgreSQL, Redis, Docker</span>
+                </div>
+              </div>
+              <div class="pipeline-line" aria-hidden="true"></div>
+              <div class="pipeline-step">
+                <span class="step-badge">03</span>
+                <div>
+                  <strong>Intelligent Systems Exploration</strong>
+                  <span>Artificial Intelligence, Machine Learning &amp; Data Science</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Technical Skills: Realistic 3D Floating Technology Logos -->
+      <section id="skills" class="section skills-3d-section">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">02 / Technical Skills</p>
+              <h2 class="section-title">Core Stack &amp; Explorations</h2>
+            </div>
+            <p class="section-lead">
+              Hover to inspect depth or click any floating 3D technology emblem to view its role in my engineering
+              journey.
+            </p>
+          </div>
+
+          <div class="skills-tabs reveal" role="tablist" aria-label="Skill Categories">
+            <button class="skill-tab active" type="button" role="tab" aria-selected="true" data-skill-filter="all">All
+              (16)</button>
+            <button class="skill-tab" type="button" role="tab" aria-selected="false"
+              data-skill-filter="programming">Programming</button>
+            <button class="skill-tab" type="button" role="tab" aria-selected="false" data-skill-filter="web">Web
+              Development</button>
+            <button class="skill-tab" type="button" role="tab" aria-selected="false"
+              data-skill-filter="database">Database</button>
+            <button class="skill-tab" type="button" role="tab" aria-selected="false" data-skill-filter="cs">Core
+              CS</button>
+            <button class="skill-tab" type="button" role="tab" aria-selected="false"
+              data-skill-filter="exploring">Currently Exploring</button>
+          </div>
+
+          <div id="skills-3d-stage" class="skills-3d-stage reveal">
+            <canvas id="skills-ambient-canvas" class="skills-ambient-canvas" aria-hidden="true"></canvas>
+            <div class="skills-stage-glow" aria-hidden="true"></div>
+            <div id="skills-3d-field" class="skills-3d-field" aria-label="3D floating technology logos"></div>
+          </div>
+
+          <!-- Interactive Technology Details Inspector -->
+          <aside id="skill-inspector" class="glass-card skill-inspector reveal" aria-live="polite">
+            <div class="inspector-icon-wrap">
+              <img id="inspector-icon" src="assets/icons/skills/python.svg" alt="Python logo" width="48" height="48" />
+            </div>
+            <div class="inspector-copy">
+              <div class="inspector-meta">
+                <span id="inspector-category" class="cat-tag">Programming</span>
+                <span class="inspector-hint">Click any floating logo above to inspect</span>
+              </div>
+              <h3 id="inspector-name">Python</h3>
+              <p id="inspector-desc">
+                My primary language for problem-solving, backend API development, data handling, and exploring AI and
+                Machine Learning.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4. Projects: 3D Cover Flow Rhombus Gallery -->
+      <section id="projects" class="section projects-coverflow-section">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">03 / Projects</p>
+              <h2 class="section-title">Things I've Built.</h2>
+            </div>
+            <p class="section-lead">
+              Turning ideas into meaningful technology.
+            </p>
+          </div>
+
+          <!-- 3D Wave Ribbon Cover Flow Gallery (Matching Reference Reel) -->
+          <div class="coverflow-shell reveal" data-coverflow>
+            <!-- SVG ClipPath for Smooth Undulating Wave Profile -->
+            <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
+              <defs>
+                <clipPath id="waveRibbonClip" clipPathUnits="objectBoundingBox">
+                  <path
+                    d="M 0.08 0.035 C 0.35 -0.015, 0.65 0.065, 0.995 0.02 L 0.92 0.965 C 0.65 1.015, 0.35 0.935, 0.005 0.98 Z" />
+                </clipPath>
+              </defs>
+            </svg>
+
+            <div class="coverflow-viewport">
+              <div id="coverflow-stage" class="coverflow-stage" tabindex="0" role="region"
+                aria-roledescription="carousel" aria-label="Featured Projects 3D Wave Cover Flow Gallery">
+                <!-- Frame 01: FlowGuard / SETU -->
+                <article class="cf-item" data-cf-index="0" data-project-id="flowguard-setu" data-pos="left" tabindex="0"
+                  role="button" aria-label="Project 01: FlowGuard / SETU">
+                  <div class="rhombus-shell">
+                    <div class="rhombus-frame">
+                      <img src="assets/images/flowguard-setu-preview.svg"
+                        alt="FlowGuard / SETU illustrative document verification and AICTE compliance prototype dashboard"
+                        width="960" height="540" />
+                      <div class="rhombus-scrim" aria-hidden="true"></div>
+                      <div class="cf-center-action" aria-hidden="true">
+                        <div class="cf-action-btn">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 3 20 12 6 21 6 3" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="rhombus-hud">
+                        <span class="rhombus-tag">01 · AICTE Prototype</span>
+                        <h3>FLOWGUARD / SETU</h3>
+                        <span class="rhombus-hint">Click frame to inspect ↗</span>
+                      </div>
+                    </div>
+                    <svg class="rhombus-border-svg" viewBox="0 0 1000 540" preserveAspectRatio="none"
+                      aria-hidden="true">
+                      <defs>
+                        <linearGradient id="rhombusGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FFD21F" />
+                          <stop offset="52%" stop-color="#FF7B00" />
+                          <stop offset="100%" stop-color="#FF3B0A" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 80 19 C 350 -8, 650 35, 995 11 L 920 521 C 650 548, 350 505, 5 529 Z" fill="none"
+                        stroke="url(#rhombusGrad1)" stroke-width="3.5" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                </article>
+
+                <!-- Frame 02: Heritage XR -->
+                <article class="cf-item" data-cf-index="1" data-project-id="heritage-xr" data-pos="center" tabindex="0"
+                  role="button" aria-label="Project 02: Heritage XR">
+                  <div class="rhombus-shell">
+                    <div class="rhombus-frame">
+                      <img src="assets/images/heritage-xr-preview.svg"
+                        alt="Heritage XR WebXR monument wireframe reconstruction and tourist safety HUD" width="960"
+                        height="540" />
+                      <div class="rhombus-scrim" aria-hidden="true"></div>
+                      <div class="cf-center-action" aria-hidden="true">
+                        <div class="cf-action-btn">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 3 20 12 6 21 6 3" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="rhombus-hud">
+                        <span class="rhombus-tag">02 · WebXR Flagship</span>
+                        <h3>Heritage XR</h3>
+                        <span class="rhombus-hint">Click frame to inspect ↗</span>
+                      </div>
+                    </div>
+                    <svg class="rhombus-border-svg" viewBox="0 0 1000 540" preserveAspectRatio="none"
+                      aria-hidden="true">
+                      <defs>
+                        <linearGradient id="rhombusGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FFD21F" />
+                          <stop offset="52%" stop-color="#FF7B00" />
+                          <stop offset="100%" stop-color="#FF3B0A" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 80 19 C 350 -8, 650 35, 995 11 L 920 521 C 650 548, 350 505, 5 529 Z" fill="none"
+                        stroke="url(#rhombusGrad2)" stroke-width="3.5" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                </article>
+
+                <!-- Frame 03: Nagar Darpan -->
+                <article class="cf-item" data-cf-index="2" data-project-id="nagar-darpan" data-pos="right" tabindex="0"
+                  role="button" aria-label="Project 03: Nagar Darpan">
+                  <div class="rhombus-shell">
+                    <div class="rhombus-frame">
+                      <img src="assets/images/nagar-darpan-preview.svg"
+                        alt="Nagar Darpan smart-city 1 km geo-fenced grid infrastructure map illustration" width="960"
+                        height="540" />
+                      <div class="rhombus-scrim" aria-hidden="true"></div>
+                      <div class="cf-center-action" aria-hidden="true">
+                        <div class="cf-action-btn">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 3 20 12 6 21 6 3" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="rhombus-hud">
+                        <span class="rhombus-tag">03 · 1 km Civic Grid</span>
+                        <h3>Nagar Darpan</h3>
+                        <span class="rhombus-hint">Click frame to inspect ↗</span>
+                      </div>
+                    </div>
+                    <svg class="rhombus-border-svg" viewBox="0 0 1000 540" preserveAspectRatio="none"
+                      aria-hidden="true">
+                      <defs>
+                        <linearGradient id="rhombusGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FF3B0A" />
+                          <stop offset="52%" stop-color="#FF7B00" />
+                          <stop offset="100%" stop-color="#FFD21F" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 80 19 C 350 -8, 650 35, 995 11 L 920 521 C 650 548, 350 505, 5 529 Z" fill="none"
+                        stroke="url(#rhombusGrad3)" stroke-width="3.5" vector-effect="non-scaling-stroke" />
+                    </svg>
+                  </div>
+                </article>
+              </div>
+
+              <div class="coverflow-floor" aria-hidden="true"></div>
+            </div>
+
+            <!-- Watermark Category Label matching Instagram Reel reference -->
+            <div class="cf-ribbon-subbar">
+              <span class="cf-watermark-label">LANDING PAGES &amp; PROTOTYPES</span>
+            </div>
+
+            <div class="cf-controls">
+              <div class="cf-status-dots" aria-hidden="true">
+                <span class="cf-indicator-dot" data-cf-indicator="0"></span>
+                <span class="cf-indicator-dot active" data-cf-indicator="1"></span>
+                <span class="cf-indicator-dot" data-cf-indicator="2"></span>
+              </div>
+              <p class="cf-instructions">
+                Swipe with touchpad, drag with mouse, or click side frames · Click center rhombus to expand
+              </p>
+            </div>
+
+            <!-- Active Project Details Spotlight Panel -->
+            <div id="cf-spotlight" class="glass-card cf-spotlight" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Achievements -->
+      <section id="achievements" class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">04 / Achievements</p>
+              <h2 class="section-title">Hackathons &amp; Collaboration</h2>
+            </div>
+            <p class="section-lead">
+              Hands-on team building experiences solving practical challenges under real time constraints.
+            </p>
+          </div>
+
+          <div class="achievements-grid">
+            <article class="glass-card achievement-card reveal">
+              <span class="achievement-index">01</span>
+              <div>
+                <h3>Selected for College's SIH Internal Hackathon</h3>
+                <p>
+                  Selected to compete in the college-level Smart India Hackathon (SIH) internal selection round.
+                </p>
+              </div>
+            </article>
+
+            <article class="glass-card achievement-card reveal">
+              <span class="achievement-index">02</span>
+              <div>
+                <h3>26-Hour Offline Hackathon</h3>
+                <p>
+                  Participated in a 26-hour offline hackathon, building and iterating on a working technical prototype.
+                </p>
+              </div>
+            </article>
+
+            <article class="glass-card achievement-card reveal">
+              <span class="achievement-index">03</span>
+              <div>
+                <h3>Collaborative Development Experience</h3>
+                <p>
+                  Worked closely with teammates across architecture, coding, and debugging to deliver under deadlines.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Learning Journey -->
+      <section id="learning" class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-kicker">05 / Learning Journey</p>
+              <h2 class="section-title">What I'm Currently Exploring</h2>
+            </div>
+            <p class="section-lead">
+              Continuous learning across core computer science and intelligent systems engineering.
+            </p>
+          </div>
+
+          <div class="learning-grid">
+            <article class="glass-card learning-card is-focused reveal" tabindex="0">
+              <span class="track-num">01</span>
+              <h3>Machine Learning</h3>
+              <p>Core concepts, workflows, and model experimentation.</p>
+            </article>
+
+            <article class="glass-card learning-card reveal" tabindex="0">
+              <span class="track-num">02</span>
+              <h3>Artificial Intelligence</h3>
+              <p>Exploring intelligent automation and document analysis systems.</p>
+            </article>
+
+            <article class="glass-card learning-card reveal" tabindex="0">
+              <span class="track-num">03</span>
+              <h3>Data Structures &amp; Algorithms</h3>
+              <p>Sharpening algorithmic thinking and problem-solving speed.</p>
+            </article>
+
+            <article class="glass-card learning-card reveal" tabindex="0">
+              <span class="track-num">04</span>
+              <h3>Python Development</h3>
+              <p>Writing clean, modular Python for APIs and backend logic.</p>
+            </article>
+
+            <article class="glass-card learning-card reveal" tabindex="0">
+              <span class="track-num">05</span>
+              <h3>Practical Software Development</h3>
+              <p>Shipping full-stack prototypes with databases, caching, and Docker.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Secondary Identity: Video Editing Transition (Appears AFTER all AI/ML content) -->
+      <section id="video-editing" class="section creative-transition-section">
+        <div class="creative-ambient" aria-hidden="true"></div>
+        <div class="container">
+          <div class="creative-bridge reveal">
+            <span class="bridge-line" aria-hidden="true"></span>
+            <span class="bridge-label">06 / Secondary Creative Identity</span>
+            <span class="bridge-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="glass-card creative-showcase reveal">
+            <div class="creative-copy">
+              <p class="creative-kicker">Creative Side · Video Editing</p>
+              <h2 class="creative-heading">Beyond Code. Into Creativity.</h2>
+              <p class="creative-lead">
+                Technology is one side of my journey, but creativity is another. Apart from developing
+                software and exploring AI/ML, I also enjoy video editing and visual storytelling. I love
+                transforming raw footage into engaging visual experiences.
+              </p>
+              <p class="creative-subnote">
+                From pacing and beat-synced cuts to color grading and visual rhythm, video editing is how
+                I explore storytelling outside of engineering.
+              </p>
+
+              <div class="creative-highlights">
+                <span class="creative-pill">Visual Storytelling</span>
+                <span class="creative-pill">Pacing &amp; Rhythm</span>
+                <span class="creative-pill">Color &amp; Atmosphere</span>
+              </div>
+
+              <a href="#workspace-video" data-switch-workspace="video" class="btn-creative">
+                <span>Explore My Editing Portfolio</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="creative-preview-wrap">
+              <div class="creative-preview-frame">
+                <span class="reel-badge">REEL PREVIEW</span>
+                <img src="assets/images/video-editing-preview.svg?v=3.2"
+                  alt="Cinematic video editing timeline and color grading workspace preview" loading="lazy" width="960"
+                  height="540" />
+              </div>
+              <div class="creative-mini-cards">
+                <div class="creative-mini">
+                  <strong>Cinematic Cuts</strong>
+                  <span>Story-driven sequences &amp; atmosphere</span>
+                </div>
+                <div class="creative-mini">
+                  <strong>Rhythm &amp; Motion</strong>
+                  <span>Sound-synced pacing &amp; clean transitions</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Contact -->
+      <section id="contact" class="section contact-section">
+        <div class="container">
+          <div class="glass-card contact-card reveal">
+            <div>
+              <p class="section-kicker">07 / Contact</p>
+              <h2 class="contact-title">Have an Idea? Let's Build Something.</h2>
+              <p class="contact-copy">
+                I'm always interested in collaborating, learning and exploring opportunities in software
+                development and AI/ML.
+              </p>
+              <button type="button" class="btn-primary" data-open-modal="contact-modal">
+                <span>Contact Me</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="contact-list">
+              <div class="contact-item">
+                <a href="mailto:bhavaybhatia1153@gmail.com" class="contact-link-info">
+                  <span class="contact-icon" aria-hidden="true">@</span>
+                  <span>
+                    <span class="contact-label">EMAIL</span>
+                    <span class="contact-value">bhavaybhatia1153@gmail.com</span>
+                  </span>
+                </a>
+                <button type="button" class="copy-btn" data-copy-text="bhavaybhatia1153@gmail.com">Copy</button>
+              </div>
+
+              <a href="https://github.com/Bhavay-bhatia" target="_blank" rel="noopener noreferrer" class="contact-item">
+                <span class="contact-link-info">
+                  <span class="contact-icon" aria-hidden="true">GH</span>
+                  <span>
+                    <span class="contact-label">GITHUB</span>
+                    <span class="contact-value">github.com/Bhavay-bhatia</span>
+                  </span>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="contact-item">
+                <span class="contact-link-info">
+                  <span class="contact-icon" aria-hidden="true">IN</span>
+                  <span>
+                    <span class="contact-label">LINKEDIN</span>
+                    <span class="contact-value">linkedin.com/in/bhavay-bhatia-688859292</span>
+                  </span>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="contact-item">
+                <span class="contact-link-info">
+                  <span class="contact-icon" aria-hidden="true">𝕏</span>
+                  <span>
+                    <span class="contact-label">TWITTER / X</span>
+                    <span class="contact-value">x.com/BhavayB0607</span>
+                  </span>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI/ML Studio Footer -->
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <p>© <span id="year"></span> Bhavay Bhatia — Aspiring AI/ML Engineer &amp; Software Developer</p>
+          <div class="footer-links">
+            <a href="#hero">Back to Top ↑</a>
+            <button type="button" class="workspace-pill-btn" data-switch-workspace="video">Switch to Video Studio
+              🎬</button>
+          </div>
+        </div>
+      </footer>
+    </div><!-- End #workspace-aiml -->
+
+    <!-- WORKSPACE 02: Creative Video Editing Studio -->
+    <div id="workspace-video" class="workspace-panel" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <!-- 1. Studio Hero -->
+      <section id="studio-hero" class="studio-hero">
+        <div class="hero-cinema-bg" aria-hidden="true">
+          <div class="anamorphic-sweep"></div>
+          <div class="letterbox-top"></div>
+          <div class="letterbox-bottom"></div>
+        </div>
+
+        <div class="container studio-hero-grid">
+          <div>
+            <span class="studio-badge">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span>Creative Hobby · Visual Storytelling</span>
+            </span>
+            <h1 class="studio-hero-title">
+              Stories in Motion.<br />
+              <span class="cinema-gradient-text">Creativity Without Limits.</span>
+            </h1>
+
+            <!-- Workspace Switcher in Video Studio Hero -->
+            <div class="hero-workspace-row">
+              <div class="workspace-switcher" role="tablist" aria-label="Studio Workspace Switcher">
+                <button type="button" role="tab" class="workspace-tab" data-workspace="aiml" aria-selected="false"
+                  aria-controls="workspace-aiml">
+                  <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
+                    <path
+                      d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                  </svg>
+                  <span class="workspace-tab-label">AI/ML Studio</span>
+                </button>
+                <button type="button" role="tab" class="workspace-tab active" data-workspace="video"
+                  aria-selected="true" aria-controls="workspace-video">
+                  <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
+                    <polygon points="23 7 16 12 23 17 23 7" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                  </svg>
+                  <span class="workspace-tab-label">Video Studio</span>
+                </button>
+              </div>
+            </div>
+            <p class="studio-hero-sub">
+              Beyond code, I explore creativity through video editing and visual storytelling.
+            </p>
+            <p class="studio-hero-note">
+              I primarily edit in CapCut and am currently learning DaVinci Resolve, experimenting with
+              pacing, clean transitions, and cinematic presentation.
+            </p>
+            <div class="hero-btn-group">
+              <a href="#my-edits" class="btn-cinema">
+                <span>Explore My Work</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" class="btn-ghost" data-switch-workspace="aiml">
+                ⚡ Switch to AI/ML Studio
+              </button>
+            </div>
+          </div>
+
+          <aside class="glass-panel cinema-monitor" aria-label="Studio timeline monitor preview">
+            <div class="monitor-bar">
+              <span>TIMELINE // SEQUENCE_MASTER</span>
+              <span>24 FPS · 16:9</span>
+            </div>
+            <div class="monitor-screen">
+              <img src="assets/images/video-editing-preview.svg?v=3.2" alt="Cinematic video editing timeline monitor preview"
+                width="960" height="540" />
+            </div>
+            <div class="waveform-bars" aria-hidden="true">
+              <span style="height: 35%"></span>
+              <span style="height: 70%"></span>
+              <span style="height: 55%"></span>
+              <span style="height: 92%"></span>
+              <span style="height: 45%"></span>
+              <span style="height: 82%"></span>
+              <span style="height: 60%"></span>
+              <span style="height: 96%"></span>
+              <span style="height: 50%"></span>
+              <span style="height: 78%"></span>
+              <span style="height: 40%"></span>
+              <span style="height: 88%"></span>
+              <span style="height: 64%"></span>
+              <span style="height: 42%"></span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. My Edits — Horizontal Film-Strip Gallery -->
+      <section id="my-edits" class="studio-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="cinema-kicker">01 / My Edits</p>
+              <h2 class="section-heading">Horizontal Film-Strip</h2>
+            </div>
+            <p class="section-sub">
+              Browse edit slots horizontally and click any frame to launch the video player overlay.
+              Easily swap thumbnails and clips in <code>js/video-edits-data.js</code>.
+            </p>
+          </div>
+
+          <div class="filmstrip-controls reveal">
+            <span class="filmstrip-hint">Scroll horizontally or use arrows · Click any frame to play</span>
+            <div class="filmstrip-arrows">
+              <button type="button" id="strip-prev" class="strip-nav-btn" aria-label="Scroll edits left">←</button>
+              <button type="button" id="strip-next" class="strip-nav-btn" aria-label="Scroll edits right">→</button>
+            </div>
+          </div>
+
+          <div class="filmstrip-housing reveal">
+            <div id="filmstrip-track" class="filmstrip-track" aria-label="Video edits film strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Featured Edit -->
+      <section id="featured-edit" class="studio-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="cinema-kicker">02 / Featured Edit</p>
+              <h2 class="section-heading">Spotlight Cut</h2>
+            </div>
+            <p class="section-sub">
+              Dedicated widescreen stage for your flagship edit, ready for local MP4 or YouTube/Vimeo embeds.
+            </p>
+          </div>
+
+          <div id="featured-edit-root" class="glass-panel featured-cinema-card reveal"></div>
+        </div>
+      </section>
+
+      <!-- 4. My Workflow -->
+      <section id="workflow" class="studio-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="cinema-kicker">03 / My Workflow</p>
+              <h2 class="section-heading">From Raw Clips to Final Cut</h2>
+            </div>
+            <p class="section-sub">
+              My step-by-step creative pipeline for turning raw footage into a cohesive visual story.
+            </p>
+          </div>
+
+          <div class="workflow-track-wrap reveal">
+            <div class="workflow-rail" aria-hidden="true">
+              <div class="workflow-rail-pulse"></div>
+            </div>
+            <div id="workflow-grid" class="workflow-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Tools -->
+      <section id="tools" class="studio-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="cinema-kicker">04 / Editing Tools</p>
+              <h2 class="section-heading">Software &amp; Learning Focus</h2>
+            </div>
+            <p class="section-sub">
+              An honest view of the tools I rely on today and what I am actively learning next.
+            </p>
+          </div>
+
+          <div class="tools-grid">
+            <article class="glass-panel tool-card reveal">
+              <div class="tool-head">
+                <h3>CapCut</h3>
+                <span class="tool-badge tool-badge--primary">Primary Editing Tool</span>
+              </div>
+              <p>
+                My go-to editor for assembling sequences, timing cuts to music, crafting smooth
+                transitions, keyframing motion, and building clean visual storytelling edits.
+              </p>
+              <div class="tool-focus-list">
+                <span class="tool-pill">Cutting &amp; Pacing</span>
+                <span class="tool-pill">Transitions</span>
+                <span class="tool-pill">Keyframes</span>
+                <span class="tool-pill">Audio Sync</span>
+              </div>
+            </article>
+
+            <article class="glass-panel tool-card reveal">
+              <div class="tool-head">
+                <h3>DaVinci Resolve</h3>
+                <span class="tool-badge tool-badge--learning">Currently Learning</span>
+              </div>
+              <p>
+                Currently exploring DaVinci Resolve to deepen my understanding of node-based color
+                grading, exposure balancing, color wheels, and cinematic look development.
+              </p>
+              <div class="tool-focus-list">
+                <span class="tool-pill">Color Grading</span>
+                <span class="tool-pill">Color Wheels &amp; Scopes</span>
+                <span class="tool-pill">Node Workflow</span>
+                <span class="tool-pill">Timeline Practice</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Before and After Comparison Slider -->
+      <section id="before-after" class="studio-section">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="cinema-kicker">05 / Before &amp; After</p>
+              <h2 class="section-heading">Original Footage vs. Final Edit</h2>
+            </div>
+            <p class="section-sub">
+              Drag the divider across the frame to compare ungraded footage with a cinematic color grade
+              and letterbox presentation.
+            </p>
+          </div>
+
+          <div class="glass-panel compare-shell reveal">
+            <div id="compare-stage" class="compare-stage" aria-label="Before and after footage comparison">
+              <div class="compare-layer">
+                <img id="compare-before-img" src="assets/images/sample-before-raw.svg" alt="Original Footage (Sample)"
+                  width="960" height="540" />
+              </div>
+              <div id="compare-after" class="compare-layer compare-after">
+                <img id="compare-after-img" src="assets/images/sample-after-graded.svg"
+                  alt="Final Edited Grade (Sample)" width="960" height="540" />
+              </div>
+              <div id="compare-handle" class="compare-handle" aria-hidden="true">
+                <span class="compare-knob">◄►</span>
+              </div>
+            </div>
+
+            <div class="compare-range-row">
+              <label for="compare-range" class="filmstrip-hint">Comparison Split</label>
+              <input id="compare-range" class="compare-range" type="range" min="0" max="100" value="50"
+                aria-label="Adjust before and after comparison slider" />
+            </div>
+            <p id="compare-note" class="compare-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Studio Footer -->
+      <footer id="studio-footer" class="studio-footer">
+        <div class="container">
+          <div class="footer-top">
+            <div>
+              <p class="cinema-kicker">06 / End Credits</p>
+              <h2 class="footer-headline">Every Frame Tells a Story.</h2>
+              <p class="section-sub">
+                Always open to creative experiments, feedback, and sharing edits alongside software projects.
+              </p>
+            </div>
+
+            <div class="footer-socials">
+              <a href="mailto:bhavaybhatia1153@gmail.com" class="btn-ghost">Email</a>
+              <a href="https://github.com/Bhavay-bhatia" target="_blank" rel="noopener noreferrer"
+                class="btn-ghost">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn
+                ↗</a>
+              <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="btn-ghost">Twitter / X ↗</a>
+              <button type="button" class="btn-cinema" data-switch-workspace="aiml">⚡ Switch to AI/ML Studio</button>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <p>© <span id="studio-year"></span> Bhavay Bhatia — Video Editing Studio</p>
+            <a href="#studio-hero" class="filmstrip-hint">Back to Top ↑</a>
+          </div>
+        </div>
+      </footer>
+    </div><!-- End #workspace-video -->
+  </main>
+
+  <!-- Large Video Player Overlay -->
+  <div id="video-modal" class="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title"
+    aria-hidden="true">
+    <div class="video-modal-dialog">
+      <div class="video-modal-head">
+        <div>
+          <p id="video-modal-kicker" class="cinema-kicker" style="margin-bottom: 0.2rem;">Edit Preview</p>
+          <h3 id="video-modal-title">Edit Title</h3>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-video-modal aria-label="Close video player">×</button>
+      </div>
+      <div id="video-modal-stage" class="video-stage"></div>
+      <p id="video-modal-note" class="video-slot-banner"></p>
+      <p id="video-modal-desc" class="section-sub" style="max-width: 100%;"></p>
+    </div>
+  </div>
+
+  <!-- Full-Screen Project Presentation Modal (Populated Dynamically from js/projects-data.js) -->
+  <div id="project-modal" class="modal modal--fullscreen" role="dialog" aria-modal="true"
+    aria-labelledby="project-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog--presentation">
+      <div class="modal-head">
+        <div>
+          <p id="project-modal-kicker" class="section-kicker" style="margin-bottom: 0.25rem;">Project Overview</p>
+          <h3 id="project-modal-title">Project Details</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close modal">×</button>
+      </div>
+      <div id="project-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Resume Summary / Export Modal -->
+  <div id="resume-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker" style="margin-bottom: 0.25rem;">Resume</p>
+          <h3 id="resume-modal-title">Curriculum Vitae Summary</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Bhavay Bhatia</strong> — AI/ML Engineer &amp; Software Developer (Computer Science Student)</p>
+        <p>
+          <strong>Skills:</strong> Python, C, C++, HTML, CSS, Flask, FastAPI, SQL, PostgreSQL, Redis,
+          DSA, OOP, DBMS · Exploring Artificial Intelligence, Machine Learning &amp; Data Science.
+        </p>
+        <p>
+          <strong>Featured Project:</strong> FlowGuard / Setu (Python, FastAPI, Next.js, PostgreSQL, Redis,
+          Docker) — AICTE compliance &amp; document verification prototype using synthetic/demo data.
+        </p>
+        <p>
+          <strong>Hackathons:</strong> Selected for college SIH internal hackathon; participated in a
+          26-hour offline hackathon.
+        </p>
+        <p style="font-size: 0.84rem;">
+          To link a PDF directly later, drop <code>assets/resume.pdf</code> into the project and update the button link.
+        </p>
+        <div class="project-cta">
+          <button type="button" id="print-resume-btn" class="btn-primary">Print / Save as PDF</button>
+          <button type="button" class="btn-secondary" data-close-modal>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contact-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <p class="section-kicker" style="margin-bottom: 0.25rem;">Direct Message</p>
+          <h3 id="contact-modal-title">Let's Build Something</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close modal">×</button>
+      </div>
+      <form id="contact-form" class="modal-form">
+        <label>
+          <span>Your Name</span>
+          <input id="sender-name" type="text" required placeholder="Alex Rivera" />
+        </label>
+        <label>
+          <span>Your Email</span>
+          <input id="sender-email" type="email" required placeholder="alex@example.com" />
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea id="sender-message" rows="4" required
+            placeholder="Share your idea, opportunity, or collaboration note..."></textarea>
+        </label>
+        <div class="project-cta">
+          <button type="submit" class="btn-primary">Send via Email Client →</button>
+          <button type="button" class="btn-secondary" data-close-modal>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Three.js & GSAP Engine for 3D Automotive Experience -->
+  <script src="js/vendor/three.min.js?v=3.2"></script>
+  <script src="js/vendor/GLTFLoader.js?v=3.2"></script>
+  <script src="js/vendor/Reflector.js?v=3.2"></script>
+  <script src="js/vendor/gsap.min.js?v=3.2"></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=3.2"></script>
+  <script src="js/models/sports-coupe-base64.js?v=3.2"></script>
+  <script src="js/car-experience.js?v=3.2"></script>
+
+  <script src="js/skills-data.js?v=3.2"></script>
+  <script src="js/projects-data.js?v=3.2"></script>
+  <script src="js/video-edits-data.js?v=3.2"></script>
+  <script src="js/video-editing.js?v=3.2"></script>
+  <script src="js/main.js?v=3.2"></script>
+</body>
+
+</html>

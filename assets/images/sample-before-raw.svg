@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none" role="img" aria-labelledby="btitle bdesc">
+  <title id="btitle">Sample Original Ungraded Footage Frame</title>
+  <desc id="bdesc">Flat ungraded log-profile sample architectural skyline and highway frame before color grading and cinema framing.</desc>
+  <defs>
+    <linearGradient id="rawSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B7280"/>
+      <stop offset="55%" stop-color="#9CA3AF"/>
+      <stop offset="100%" stop-color="#D1D5DB"/>
+    </linearGradient>
+    <linearGradient id="rawGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Flat Log Sky -->
+  <rect width="960" height="540" fill="url(#rawSky)"/>
+  <circle cx="720" cy="145" r="54" fill="#E5E7EB" fill-opacity="0.7"/>
+
+  <!-- Distant Hills & Skyline (Flat Low-Contrast Grey) -->
+  <path d="M0 320 L160 270 L320 305 L520 260 L720 298 L960 255 L960 360 L0 360 Z" fill="#7C8594"/>
+  <g fill="#5B6472">
+    <rect x="110" y="210" width="52" height="150"/>
+    <rect x="176" y="175" width="64" height="185"/>
+    <rect x="258" y="232" width="44" height="128"/>
+    <rect x="590" y="195" width="58" height="165"/>
+    <rect x="664" y="160" width="70" height="200"/>
+    <rect x="752" y="220" width="48" height="140"/>
+  </g>
+
+  <!-- Road & Perspective Lines -->
+  <rect y="360" width="960" height="180" fill="url(#rawGround)"/>
+  <polygon points="430,360 530,360 720,540 240,540" fill="#525B6B"/>
+  <line x1="480" y1="368" x2="480" y2="540" stroke="#CBD5E1" stroke-width="4" stroke-dasharray="18 16" stroke-opacity="0.55"/>
+
+  <!-- Sample Label -->
+  <rect x="28" y="28" width="236" height="30" rx="8" fill="#1F2937" fill-opacity="0.72"/>
+  <text x="44" y="47" fill="#E5E7EB" font-family="monospace" font-size="12" font-weight="600">ORIGINAL · FLAT / UNGRADED</text>
+</svg>

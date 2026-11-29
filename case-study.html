@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Case Study | AI/ML Engineer Portfolio</title>
+  <meta
+    name="description"
+    content="Detailed engineering case study view for FlowGuard / SETU, Heritage XR, and Nagar Darpan."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner" style="justify-content: flex-end;">
+      <a href="index.html#projects" class="btn-secondary">← Back to Projects</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="section case-study-page">
+      <div class="container">
+        <div class="case-study-switcher" role="navigation" aria-label="Switch project case study">
+          <a href="case-study.html?project=flowguard-setu" class="skill-tab" data-case-tab="flowguard-setu">01 · FlowGuard / SETU</a>
+          <a href="case-study.html?project=heritage-xr" class="skill-tab" data-case-tab="heritage-xr">02 · Heritage XR</a>
+          <a href="case-study.html?project=nagar-darpan" class="skill-tab" data-case-tab="nagar-darpan">03 · Nagar Darpan</a>
+        </div>
+
+        <div id="case-study-root"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="case-year"></span> Bhavay Bhatia — Project Case Study</p>
+      <div class="footer-links">
+        <a href="index.html#projects">All Projects</a>
+        <a href="index.html#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/projects-data.js"></script>
+  <script>
+    (function () {
+      const yearEl = document.getElementById("case-year");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      const projects = window.PORTFOLIO_PROJECTS || {};
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get("project");
+      const project = projects[requested] || projects["heritage-xr"];
+      if (!project) return;
+
+      document.title = project.title + " | Case Study";
+
+      document.querySelectorAll("[data-case-tab]").forEach((tab) => {
+        tab.classList.toggle("active", tab.getAttribute("data-case-tab") === project.id);
+      });
+
+      const root = document.getElementById("case-study-root");
+      if (!root) return;
+
+      const escapeHtml = (str) =>
+        String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      const isHeritage = project.id === "heritage-xr";
+      const isNagar = project.id === "nagar-darpan";
+
+      let narrativeSection = "";
+      if (project.problemStatement && project.proposedSolution) {
+        narrativeSection = `
+          <div class="case-narrative-grid">
+            <div class="editable-field-item">
+              <span class="field-label">Problem Statement</span>
+              <p>${escapeHtml(project.problemStatement)}</p>
+            </div>
+            <div class="editable-field-item">
+              <span class="field-label">Proposed Solution</span>
+              <p>${escapeHtml(project.proposedSolution)}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      let gridSection = "";
+      if (project.gridMechanism && project.gridMechanism.length) {
+        gridSection = `
+          <div class="case-block">
+            <h2>How the 1 km Grid System Works</h2>
+            <div class="grid-steps-box">
+              <ol class="grid-steps-list">
+                ${project.gridMechanism.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}
+              </ol>
+            </div>
+          </div>
+        `;
+      }
+
+      let featureSection = "";
+      if (project.features) {
+        featureSection = `
+          <div class="case-block">
+            <h2>Key Features</h2>
+            <ul class="project-features">
+              ${project.features.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+      } else if (project.featureGroups) {
+        featureSection = `
+          <div class="case-block">
+            <h2>Key Features &amp; Architecture</h2>
+            <div class="heritage-features-grid">
+              ${project.featureGroups
+                .map(
+                  (grp) => `
+                  <div class="heritage-feature-box">
+                    <h3>${escapeHtml(grp.title)}</h3>
+                    <ul>
+                      ${grp.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+                    </ul>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const liveLabel = isNagar ? "Explore Live Project ↗" : "Live Demo ↗";
+      const repoLabel = isNagar ? "View Source Code ↗" : "GitHub Repository ↗";
+
+      const linksHtml = [
+        project.liveUrl
+          ? `<a href="${escapeHtml(project.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${liveLabel}</a>`
+          : "",
+        project.githubUrl
+          ? `<a href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary">${repoLabel}</a>`
+          : "",
+        `<a href="index.html#projects" class="btn-secondary">← Back to Portfolio</a>`
+      ]
+        .filter(Boolean)
+        .join("");
+
+      const cardVariant = isHeritage
+        ? "project-card--heritage"
+        : isNagar
+          ? "project-card--nagar"
+          : "";
+
+      root.innerHTML = `
+        <article class="glass-card case-study-card ${cardVariant}">
+          <div class="case-study-hero">
+            <div>
+              <div class="project-meta">
+                <span class="project-num">${escapeHtml(project.number)}</span>
+                <span class="project-type ${isHeritage ? "heritage-type" : isNagar ? "nagar-type" : ""}">${escapeHtml(project.category)}</span>
+              </div>
+              <h1 class="case-study-title">${escapeHtml(project.title)}</h1>
+              <p class="project-summary">${escapeHtml(project.overview)}</p>
+              ${
+                project.disclaimer
+                  ? `<p class="prototype-disclaimer">${escapeHtml(project.disclaimer)}</p>`
+                  : ""
+              }
+              <div class="project-cta">${linksHtml}</div>
+            </div>
+            <div class="project-preview ${isHeritage ? "heritage-preview" : isNagar ? "nagar-preview" : ""}">
+              <span class="demo-badge">${escapeHtml(project.badge)}</span>
+              <img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}" width="960" height="540" />
+            </div>
+          </div>
+
+          ${narrativeSection}
+          ${gridSection}
+          ${featureSection}
+
+          <div class="case-study-bottom">
+            <div class="case-block">
+              <h2>Technology Stack</h2>
+              <div class="tech-list">
+                ${project.techStack.map((tech) => `<span class="tech-tag">${escapeHtml(tech)}</span>`).join("")}
+              </div>
+            </div>
+
+            ${
+              project.indiaInnovates
+                ? `
+              <div class="case-block">
+                <h2>India Innovates Participation</h2>
+                <div class="editable-field-item">
+                  <span class="field-label">Participation Context</span>
+                  <p>${escapeHtml(project.indiaInnovates)}</p>
+                </div>
+              </div>
+            `
+                : ""
+            }
+
+            ${
+              project.contribution
+                ? `
+              <div class="case-block">
+                <h2>My Contribution</h2>
+                <div class="contribution-box">${escapeHtml(project.contribution)}</div>
+              </div>
+            `
+                : ""
+            }
+
+            ${
+              project.githubUrl || project.liveUrl
+                ? `
+              <div class="case-block">
+                <h2>Repository &amp; Live Deployment</h2>
+                <div class="project-cta">${linksHtml}</div>
+              </div>
+            `
+                : ""
+            }
+          </div>
+        </article>
+      `;
+    })();
+  </script>
+</body>
+</html>
