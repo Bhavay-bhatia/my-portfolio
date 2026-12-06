@@ -1275,12 +1275,40 @@ code {
     padding: 4.5rem 0;
   }
 
-  .workflow-grid {
+  .workflow-grid,
+  .tools-grid {
     grid-template-columns: 1fr;
+  }
+
+  .film-card {
+    flex: 0 0 min(84vw, 310px);
   }
 
   .studio-brand {
     display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .studio-hero-grid > * {
+    min-width: 0;
+  }
+
+  .studio-hero-title {
+    font-size: clamp(2rem, 11vw, 2.6rem);
+  }
+
+  .studio-hero-copy .workspace-switcher {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .film-card {
+    flex: 0 0 min(86vw, 280px);
+  }
+
+  .compare-stage {
+    aspect-ratio: 16 / 10;
   }
 }
 

@@ -29,10 +29,12 @@
       if (!deepLink && !reduced) {
         document.documentElement.classList.add('car-intro-locked');
         document.documentElement.setAttribute('data-intro-state', 'intro');
+        document.documentElement.setAttribute('data-active-studio', 'aiml');
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         window.scrollTo(0, 0);
       } else {
         document.documentElement.setAttribute('data-intro-state', 'past');
+        document.documentElement.setAttribute('data-active-studio', hash === '#video-studio' ? 'video' : 'aiml');
       }
     })();
   </script>
@@ -89,12 +91,12 @@
         });
       }
 
-      /* Ultimate 3.2s failsafe - ensures page always unveils seamlessly */
+      /* Ultimate 8s failsafe - ensures page always unveils even on slow connections */
       setTimeout(function () {
         if (loader && !loader.classList.contains('fade-out')) {
           window.__dismissCarLoader();
         }
-      }, 3200);
+      }, 8000);
     })();
   </script>
 
@@ -151,9 +153,6 @@
     </div>
   </div>
 
-  <!-- Master Scroll-Driven Timeline Track (480vh for 6-Phase Choreography) -->
-  <div id="car-scroll-track" aria-hidden="true"></div>
-
   <!-- Sticky Navigation Bar (Centered) -->
   <header class="site-header">
     <div class="container nav-inner">
@@ -194,6 +193,9 @@
   <main>
     <!-- WORKSPACE 01: AI/ML Engineering Studio -->
     <div id="workspace-aiml" class="workspace-panel is-active" role="tabpanel" aria-labelledby="tab-aiml">
+      <!-- Car Intro Scroll Track (Exclusive to AI/ML Studio) -->
+      <div id="car-scroll-track" aria-hidden="true"></div>
+
       <!-- 1. Main Hero: Cinematic Three-Part Editorial Composition -->
       <section id="hero" class="hero-section">
         <canvas id="neural-canvas" class="neural-canvas" aria-hidden="true"></canvas>
@@ -495,8 +497,14 @@
             </p>
           </div>
 
-          <!-- 3D Wave Ribbon Cover Flow Gallery (Matching Reference Reel) -->
+          <!-- 3D Wave Ribbon Cover Flow Gallery -->
           <div class="coverflow-shell reveal" data-coverflow>
+            <!-- Category Heading Above Carousel -->
+            <div class="cf-category-bar">
+              <span class="cf-category-kicker">SHOWROOM // INTERACTIVE 3D ARCHIVE</span>
+              <h3 class="cf-category-title">AI / ML &amp; SOFTWARE PROJECTS</h3>
+            </div>
+
             <!-- SVG ClipPath for Smooth Undulating Wave Profile -->
             <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
               <defs>
@@ -517,7 +525,7 @@
                     <div class="rhombus-frame">
                       <img src="assets/images/flowguard-setu-preview.svg"
                         alt="FlowGuard / SETU illustrative document verification and AICTE compliance prototype dashboard"
-                        width="960" height="540" />
+                        width="960" height="540" loading="lazy" decoding="async" />
                       <div class="rhombus-scrim" aria-hidden="true"></div>
                       <div class="cf-center-action" aria-hidden="true">
                         <div class="cf-action-btn">
@@ -591,7 +599,7 @@
                     <div class="rhombus-frame">
                       <img src="assets/images/nagar-darpan-preview.svg"
                         alt="Nagar Darpan smart-city 1 km geo-fenced grid infrastructure map illustration" width="960"
-                        height="540" />
+                        height="540" loading="lazy" decoding="async" />
                       <div class="rhombus-scrim" aria-hidden="true"></div>
                       <div class="cf-center-action" aria-hidden="true">
                         <div class="cf-action-btn">
@@ -625,19 +633,31 @@
               <div class="coverflow-floor" aria-hidden="true"></div>
             </div>
 
-            <!-- Watermark Category Label matching Instagram Reel reference -->
-            <div class="cf-ribbon-subbar">
-              <span class="cf-watermark-label">LANDING PAGES &amp; PROTOTYPES</span>
-            </div>
-
+            <!-- Navigation Controls & Project Counter -->
             <div class="cf-controls">
-              <div class="cf-status-dots" aria-hidden="true">
-                <span class="cf-indicator-dot" data-cf-indicator="0"></span>
-                <span class="cf-indicator-dot active" data-cf-indicator="1"></span>
-                <span class="cf-indicator-dot" data-cf-indicator="2"></span>
+              <div class="cf-nav-bar">
+                <button type="button" id="cf-prev-btn" class="cf-arrow-btn" aria-label="Previous project">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6" />
+                  </svg>
+                </button>
+
+                <div class="cf-status-dots" role="tablist" aria-label="Select project">
+                  <button type="button" class="cf-indicator-dot" data-cf-indicator="0" aria-label="Project 01: FlowGuard / SETU"></button>
+                  <button type="button" class="cf-indicator-dot active" data-cf-indicator="1" aria-label="Project 02: Heritage XR"></button>
+                  <button type="button" class="cf-indicator-dot" data-cf-indicator="2" aria-label="Project 03: Nagar Darpan"></button>
+                </div>
+
+                <span id="cf-counter" class="cf-counter" aria-live="polite">02 / 03</span>
+
+                <button type="button" id="cf-next-btn" class="cf-arrow-btn" aria-label="Next project">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
               </div>
               <p class="cf-instructions">
-                Swipe with touchpad, drag with mouse, or click side frames · Click center rhombus to expand
+                Drag, swipe, use ← → keys, or click side frames · Click center frame for full breakdown
               </p>
             </div>
 

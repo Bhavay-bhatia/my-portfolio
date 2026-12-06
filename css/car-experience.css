@@ -29,11 +29,33 @@ body.no-webgl #car-intro-curtain {
 
 html.car-intro-locked main,
 html.car-intro-locked .site-header,
-html[data-intro-state="intro"] main,
-html[data-intro-state="assembling"] main,
-html[data-intro-state="assembled"] main {
+html[data-active-studio="aiml"][data-intro-state="intro"] main,
+html[data-active-studio="aiml"][data-intro-state="assembling"] main,
+html[data-active-studio="aiml"][data-intro-state="assembled"] main {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* Complete Studio Isolation: Video Studio never renders AI/ML Car Intro or locks scroll */
+html[data-active-studio="video"] #car-loader,
+html[data-active-studio="video"] #car-intro-curtain,
+html[data-active-studio="video"] #car-canvas-container,
+html[data-active-studio="video"] #car-bg-text,
+html[data-active-studio="video"] #car-assemble-stage,
+html[data-active-studio="video"] .car-hud-overlay,
+html[data-active-studio="video"] #car-scroll-track {
+  display: none !important;
+}
+
+html[data-active-studio="video"] .site-header {
+  opacity: 1 !important;
+  pointer-events: all !important;
+}
+
+html[data-active-studio="video"] main {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 
 /* 3D Canvas Fixed Viewport */
@@ -46,7 +68,6 @@ html[data-intro-state="assembled"] main {
   pointer-events: none;
   overflow: hidden;
   background: transparent;
-  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #car-canvas-container canvas {
@@ -467,7 +488,6 @@ html[data-intro-state="assembled"] main {
 .site-header {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.past-car-intro .site-header,
@@ -486,14 +506,87 @@ body.past-car-intro .car-assemble-stage {
   visibility: hidden !important;
 }
 
-/* Reduced Motion & Mobile Tweaks */
+/* Reduced Motion & Responsive Mobile/Tablet Tweaks */
 @media (max-width: 768px) {
   .car-hud-overlay {
-    padding: 1.25rem;
+    padding: 1rem;
   }
-  
+
+  .car-hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .car-hud-telemetry {
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    padding: 0.38rem 0.75rem;
+    justify-content: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .car-hud-controls {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .car-hero-backdrop {
+    top: 17vh;
+    padding: 0 1rem;
+  }
+
   .car-hero-title {
-    font-size: 15vw;
+    font-size: clamp(2.1rem, 11.5vw, 4.5rem);
+    white-space: normal;
+  }
+
+  .car-hero-sub {
+    font-size: 0.66rem;
+    letter-spacing: 0.09em;
+  }
+
+  .car-assemble-stage {
+    bottom: 15vh;
+    width: calc(100% - 2rem);
+  }
+
+  .assemble-hint {
+    display: none;
+  }
+
+  .car-assemble-btn {
+    padding: 0.9rem 1.55rem;
+    min-height: 48px;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+  }
+
+  .car-hud-indicator {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .car-quality-selector {
+    padding: 0.2rem 0.3rem;
+  }
+
+  .quality-btn {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.64rem;
+  }
+
+  .car-skip-btn {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.74rem;
   }
 }
 

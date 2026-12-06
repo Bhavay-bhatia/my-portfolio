@@ -87,7 +87,10 @@
   };
   let introState = document.documentElement.getAttribute('data-intro-state') || INTRO_STATES.INTRO;
 
+  let activeStudio = document.documentElement.getAttribute('data-active-studio') || 'aiml';
+
   function isScrollLocked() {
+    if (activeStudio !== 'aiml') return false;
     return introState === INTRO_STATES.INTRO || introState === INTRO_STATES.ASSEMBLING;
   }
 
@@ -110,6 +113,41 @@
 
   window.getCarIntroState = function () {
     return introState;
+  };
+
+  window.setCarStudioActive = function (isAimlActive) {
+    activeStudio = isAimlActive ? 'aiml' : 'video';
+    document.documentElement.setAttribute('data-active-studio', activeStudio);
+    if (document.body) {
+      document.body.setAttribute('data-active-studio', activeStudio);
+    }
+
+    if (!isAimlActive) {
+      // Leaving AI/ML Studio: disable car ScrollTrigger, pause WebGL loop, release any scroll lock
+      document.documentElement.classList.remove('car-intro-locked');
+      removeScrollLockHandlers();
+      if (scrollTriggerInstance) {
+        scrollTriggerInstance.disable(false);
+      }
+      if (idleAnimFrame !== null) {
+        cancelAnimationFrame(idleAnimFrame);
+        idleAnimFrame = null;
+      }
+    } else {
+      // Returning to AI/ML Studio: restore lock only if not yet assembled, else restore ScrollTrigger
+      if (isScrollLocked()) {
+        document.documentElement.classList.add('car-intro-locked');
+        installScrollLockHandlers();
+      } else {
+        document.documentElement.classList.remove('car-intro-locked');
+        if (scrollTriggerInstance) {
+          scrollTriggerInstance.enable(false);
+          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+          updateScrollHUD(scrollTriggerInstance.progress);
+        }
+        markDirty();
+      }
+    }
   };
 
   // Assembly State Controller
@@ -141,9 +179,18 @@
     userPrefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // Ensure render loop is running when scene is active
+  function ensureRenderLoop() {
+    if (idleAnimFrame !== null) return;
+    if (introState === INTRO_STATES.PAST || document.body.classList.contains('past-car-intro')) return;
+    if (!renderer || !scene || !camera) return;
+    idleAnimFrame = requestAnimationFrame(animate);
+  }
+
   // Mark Scene Dirty to Schedule Render
   function markDirty() {
     isSceneDirty = true;
+    ensureRenderLoop();
   }
 
   // Auto-detect optimal profile for integrated graphics vs dedicated GPU
@@ -308,6 +355,18 @@
     });
   }
 
+  // Responsive FOV helper: widens vertical FOV on portrait mobile screens so full car fits cleanly
+  function getResponsiveBaseFov(aspect) {
+    if (aspect >= 1.0) return 40;
+    return Math.min(58, Math.round(40 + (1.0 - aspect) * 28));
+  }
+
+  function getResponsiveInitialCamPos(aspect) {
+    if (aspect < 0.75) return { x: -3.55, y: 1.15, z: -5.05 };
+    if (aspect < 1.0) return { x: -3.35, y: 1.05, z: -4.6 };
+    return { x: -3.2, y: 0.95, z: -4.2 };
+  }
+
   // Scene & Renderer Setup
   function initScene() {
     clock = new THREE.Clock();
@@ -318,9 +377,12 @@
 
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const aspect = width / Math.max(1, height);
+    const baseFov = getResponsiveBaseFov(aspect);
+    const initPos = getResponsiveInitialCamPos(aspect);
 
-    camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 75);
-    camera.position.set(-3.2, 0.95, -4.2);
+    camera = new THREE.PerspectiveCamera(baseFov, aspect, 0.1, 75);
+    camera.position.set(initPos.x, initPos.y, initPos.z);
     camera.lookAt(cameraTarget);
 
     renderer = new THREE.WebGLRenderer({
@@ -339,8 +401,11 @@
 
   // Industrial Lighting Rig with Matte Red & 5600K Accents
   function initLights() {
-    ambientLight = new THREE.AmbientLight(0x181b24, 0.85);
+    ambientLight = new THREE.AmbientLight(0x1e222d, 1.0);
     scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xdde8ff, 0x1c0609, 0.95);
+    scene.add(hemiLight);
 
     // Key Spotlight: Overhead 5600K Cool-White on Hood & Left Flank
     keySpot = new THREE.SpotLight(0xf4f7ff, 2.8, 34, Math.PI / 4.2, 0.4, 1.2);
@@ -523,12 +588,12 @@
     carModel.position.set(0, 0, 0);
     carModel.rotation.y = 0;
 
-    // Premium Automotive Material Palette — Dark Futuristic Red & Pitch Black Wheels
+    // Premium Automotive Material Palette — Smooth Satin Dark Crimson & Pitch Black Wheels
     const bodyPaintMat = new THREE.MeshStandardMaterial({
-      color: 0x54060E, // Deep Dark Futuristic Cyber Crimson
-      roughness: 0.22,
-      metalness: 0.92,
-      envMapIntensity: 1.65,
+      color: 0x4E050C, // Deep Dark Futuristic Matte Crimson
+      roughness: 0.30,
+      metalness: 0.85,
+      envMapIntensity: 1.45,
       transparent: true,
       opacity: 0.0
     });
@@ -558,9 +623,9 @@
     });
 
     const tireMat = new THREE.MeshStandardMaterial({
-      color: 0x050506, // Deep Pitch Black Rubber
-      roughness: 0.94,
-      metalness: 0.02,
+      color: 0x020203, // Deep Pitch Black Rubber
+      roughness: 0.96,
+      metalness: 0.0,
       transparent: true,
       opacity: 0.0
     });
@@ -618,17 +683,20 @@
           child.material = carbonMat;
         }
 
-        const isBrake = name.includes('brake') || name.includes('caliper');
-        wireQueue.push({ child, mat: isBrake ? wireBrakeMat : wireWhiteMat });
+        const isExterior = !(name.includes('carpet') || name.includes('interior') || name.includes('leather') || name.includes('steering'));
+        if (isExterior) {
+          const isBrake = name.includes('brake') || name.includes('caliper');
+          wireQueue.push({ child, mat: isBrake ? wireBrakeMat : wireWhiteMat });
+        }
       }
     });
 
-    // Build WireframeGeometry in small chunks to avoid main-thread long tasks
+    // Build crisp automotive EdgesGeometry in small batches to avoid main-thread stalls
     function buildWireframesBatch(startIdx) {
-      const endIdx = Math.min(startIdx + 12, wireQueue.length);
+      const endIdx = Math.min(startIdx + 6, wireQueue.length);
       for (let i = startIdx; i < endIdx; i++) {
         const item = wireQueue[i];
-        const wireGeo = new THREE.WireframeGeometry(item.child.geometry);
+        const wireGeo = new THREE.EdgesGeometry(item.child.geometry, 26);
         const wireLine = new THREE.LineSegments(wireGeo, item.mat);
         item.child.add(wireLine);
       }
@@ -640,65 +708,71 @@
     }
 
     function finalizeCarSetup() {
+      // Locate and Rig Wheels & Major Component Nodes for In-Frame Engineering Assembly
+      carModel.traverse(function (node) {
+        const name = (node.name || '').toLowerCase();
+        if (name === 'wheel_fl') wheelFL = node;
+        if (name === 'wheel_fr') wheelFR = node;
+        if (name === 'wheel_rl') wheelRL = node;
+        if (name === 'wheel_rr') wheelRR = node;
 
-    // Locate and Rig Wheels & Major Component Nodes for Precision Engineering Assembly
-    carModel.traverse(function (node) {
-      const name = (node.name || '').toLowerCase();
-      if (name === 'wheel_fl') wheelFL = node;
-      if (name === 'wheel_fr') wheelFR = node;
-      if (name === 'wheel_rl') wheelRL = node;
-      if (name === 'wheel_rr') wheelRR = node;
+        // In-Frame Architectural Offsets: every separated part remains 100% visible in the showroom!
+        let explodeVec = null;
+        if (name === 'wheel_fl') explodeVec = new THREE.Vector3(-0.55, 0, 0);              // Left side
+        else if (name === 'wheel_rl') explodeVec = new THREE.Vector3(-0.55, 0, 0.14);        // Left side
+        else if (name === 'wheel_fr') explodeVec = new THREE.Vector3(0.62, 0, 0);          // Right side
+        else if (name === 'wheel_rr') explodeVec = new THREE.Vector3(0.62, 0, 0.14);       // Right side
+        else if (name === 'body') explodeVec = new THREE.Vector3(0, 0.24, 0);              // Elevated main body
+        else if (name === 'glass') explodeVec = new THREE.Vector3(0, 0.48, 0.12);          // Canopy above roof
+        else if (name === 'grills') explodeVec = new THREE.Vector3(0, 0.04, -0.45);        // Front grille forward
+        else if (name === 'lights' || name === 'leds') explodeVec = new THREE.Vector3(-0.22, 0.12, -0.35);
+        else if (name === 'lights_red') explodeVec = new THREE.Vector3(0.22, 0.12, 0.35);
+        else if (name === 'carbon_fibre_trim' || name === 'carbon fibre') explodeVec = new THREE.Vector3(0, -0.02, 0.42);
+        else if (name === 'trim' || name === 'wipers') explodeVec = new THREE.Vector3(-0.28, 0.16, 0);
+        else if (name === 'brakes' || name === 'metal' || name === 'chrome') explodeVec = new THREE.Vector3(0.28, 0.10, 0);
 
-      // Precision Trajectory Offsets (Components arrive from Left, Right, Top, Front and Rear)
-      let explodeVec = null;
-      if (name === 'wheel_fl') explodeVec = new THREE.Vector3(-2.8, 0, 0);       // Left side
-      else if (name === 'wheel_rl') explodeVec = new THREE.Vector3(-2.6, 0, 0.4);  // Left side
-      else if (name === 'wheel_fr') explodeVec = new THREE.Vector3(2.8, 0, 0);        // Right side
-      else if (name === 'wheel_rr') explodeVec = new THREE.Vector3(2.6, 0, 0.4);   // Right side
-      else if (name === 'body') explodeVec = new THREE.Vector3(0, 2.4, 0);          // Top chassis
-      else if (name === 'glass') explodeVec = new THREE.Vector3(0, 2.0, -0.2);      // Top glass canopy
-      else if (name === 'grills') explodeVec = new THREE.Vector3(0, 0, -2.6);       // Front nose
-      else if (name === 'lights' || name === 'leds') explodeVec = new THREE.Vector3(0, 0.6, -1.8); // Front lights
-      else if (name === 'carbon_fibre' || name === 'carbon_fibre_trim') explodeVec = new THREE.Vector3(0, 0, 2.4); // Rear aero
+        if (explodeVec) {
+          assembledComponents.push({
+            node: node,
+            basePos: node.position.clone(),
+            explodeVec: explodeVec
+          });
+          // Set initial separated wireframe position
+          node.position.add(explodeVec);
+        }
+      });
 
-      if (explodeVec) {
-        assembledComponents.push({
-          node: node,
-          basePos: node.position.clone(),
-          explodeVec: explodeVec
-        });
-        // Set initial exploded position
-        node.position.add(explodeVec);
+      scene.add(carModel);
+      isLoaded = true;
+      if (assembleBtn) assembleBtn.disabled = false;
+
+      // Render initial wireframe car immediately BEFORE dismissing loader
+      renderer.render(scene, camera);
+      isSceneDirty = false;
+
+      // Dismiss loader cleanly
+      if (typeof window.__dismissCarLoader === 'function') {
+        window.__dismissCarLoader();
+      } else {
+        const loaderBar = document.getElementById('car-loader-bar');
+        const loaderPct = document.getElementById('car-loader-pct');
+        if (loaderBar) loaderBar.style.width = '100%';
+        if (loaderPct) loaderPct.textContent = '100%';
+        setTimeout(() => {
+          const loaderEl = document.getElementById('car-loader');
+          if (loaderEl) loaderEl.classList.add('fade-out');
+        }, 180);
       }
-    });
 
-    scene.add(carModel);
-    isLoaded = true;
+      // Lock initial scroll track until assembly is triggered
+      if (scrollTrack) {
+        scrollTrack.style.height = '100vh';
+      }
 
-    // Dismiss loader cleanly
-    if (typeof window.__dismissCarLoader === 'function') {
-      window.__dismissCarLoader();
-    } else {
-      const loaderBar = document.getElementById('car-loader-bar');
-      const loaderPct = document.getElementById('car-loader-pct');
-      if (loaderBar) loaderBar.style.width = '100%';
-      if (loaderPct) loaderPct.textContent = '100%';
-      setTimeout(() => {
-        const loaderEl = document.getElementById('car-loader');
-        if (loaderEl) loaderEl.classList.add('fade-out');
-      }, 180);
-    }
+      if (typeof onDone === 'function') onDone();
 
-    // Lock initial scroll track until assembly is triggered
-    if (scrollTrack) {
-      scrollTrack.style.height = '100vh';
-    }
-
-    if (typeof onDone === 'function') onDone();
-
-    // Start rendering
-    animate();
-    markDirty();
+      // Start rendering loop
+      animate();
     }
 
     buildWireframesBatch(0);
@@ -706,7 +780,7 @@
 
   // CLICK INTERACTION: Precision Component Assembly Animation
   function triggerAssembly() {
-    if (introState !== INTRO_STATES.INTRO || isAssembling || isAssembled) return;
+    if (!isLoaded || introState !== INTRO_STATES.INTRO || isAssembling || isAssembled) return;
     isAssembling = true;
     setIntroState(INTRO_STATES.ASSEMBLING);
 
@@ -735,8 +809,8 @@
     const assemblyWatchdog = setTimeout(() => {
       if (introState === INTRO_STATES.ASSEMBLING) {
         assembledComponents.forEach(c => c.node.position.copy(c.basePos));
-        solidMaterials.forEach(m => { m.opacity = 1.0; });
-        wireframeMaterials.forEach(m => { m.opacity = 0.0; });
+        solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+        wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
         onAssemblyComplete();
       }
     }, 4200);
@@ -815,9 +889,9 @@
       scrollCue.style.opacity = '1';
     }
 
-    // Expand scroll track to 340vh for smooth camera-driven tyre approach
+    // Expand scroll track to 240vh so end: 'bottom top' meets #hero flush with zero blank gap
     if (scrollTrack) {
-      scrollTrack.style.height = '340vh';
+      scrollTrack.style.height = '240vh';
     }
 
     if (!userPrefersReducedMotion) {
@@ -833,6 +907,7 @@
   // SCROLL INTERACTION: Camera Approaches The Front Tyre
   // Wheel remains stationary (no rotation), no smoke, movement is entirely camera-driven
   function initScrollTimeline() {
+    if (scrollTriggerInstance) return;
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
       return;
     }
@@ -850,13 +925,19 @@
       fov: 40
     };
 
+    const bgTextEl = document.getElementById('car-bg-text');
+    const hudOverlayEl = document.querySelector('.car-hud-overlay');
+    const siteHeaderEl = document.querySelector('.site-header');
+    const curtainEl = document.getElementById('car-intro-curtain');
+
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: '#car-scroll-track',
         start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.8, // Snappy & low-latency scrub for smooth iGPU response
+        end: 'bottom top',
+        scrub: 0.35, // Responsive bidirectional scrub; ends at exact top edge of #hero
         onUpdate: (self) => {
+          if (activeStudio !== 'aiml') return;
           isUserScrolling = true;
           updateScrollHUD(self.progress);
           markDirty();
@@ -875,14 +956,6 @@
       fov: 36,
       ease: 'power2.inOut',
       duration: 3.5
-    }, 0);
-
-    // Fade background headline on scroll approach
-    tl.to('#car-bg-text', {
-      opacity: 0,
-      y: -50,
-      ease: 'power1.out',
-      duration: 2.8
     }, 0);
 
     // 2. Focused Framing on Front Tyre Profile (Scroll 35% -> 70%)
@@ -913,28 +986,10 @@
       duration: 3.0
     }, 7.0);
 
-    // Seamless Dissolve into AI/ML Studio (Scroll 90% -> 100%)
-    tl.to(container, {
-      opacity: 0,
-      ease: 'power2.inOut',
-      duration: 1.0
-    }, 9.0);
-
-    tl.to('.car-hud-overlay', {
-      opacity: 0,
-      ease: 'power2.inOut',
-      duration: 0.8
-    }, 9.2);
-
-    tl.to('.site-header', {
-      opacity: 1,
-      pointerEvents: 'all',
-      ease: 'power2.out',
-      duration: 0.6
-    }, 9.4);
-
-    // Frame update hook
+    // Frame update hook: deterministically drive camera + stage opacities in both directions
     tl.eventCallback('onUpdate', function () {
+      const p = tl.progress();
+
       camera.position.set(camProxy.x, camProxy.y, camProxy.z);
       cameraTarget.set(camProxy.targetX, camProxy.targetY, camProxy.targetZ);
       camera.lookAt(cameraTarget);
@@ -944,22 +999,49 @@
         camera.updateProjectionMatrix();
       }
 
+      if (bgTextEl) {
+        const bgAlpha = Math.max(0, Math.min(1, 1 - p / 0.28));
+        bgTextEl.style.opacity = bgAlpha.toFixed(3);
+        bgTextEl.style.transform = `translateY(${(-50 * (1 - bgAlpha)).toFixed(1)}px)`;
+      }
+
+      const stageAlpha = p < 0.90 ? 1 : Math.max(0, 1 - (p - 0.90) / 0.10);
+      if (container) container.style.opacity = stageAlpha.toFixed(3);
+      if (curtainEl) curtainEl.style.opacity = stageAlpha.toFixed(3);
+      if (hudOverlayEl) hudOverlayEl.style.opacity = stageAlpha.toFixed(3);
+
+      if (siteHeaderEl) {
+        const headerAlpha = p < 0.94 ? 0 : Math.min(1, (p - 0.94) / 0.06);
+        siteHeaderEl.style.opacity = headerAlpha.toFixed(3);
+        siteHeaderEl.style.pointerEvents = headerAlpha > 0.5 ? 'all' : 'none';
+      }
+
       markDirty();
     });
 
     scrollTriggerInstance = tl.scrollTrigger;
   }
 
-  // Update HUD Telemetry based on scroll progress
+  // Update HUD Telemetry based on scroll progress (fully reversible)
   function updateScrollHUD(progress) {
     if (!isAssembled) return;
 
-    if (progress > 0.01 && progress < 0.94 && introState !== INTRO_STATES.EXPLORING) {
-      setIntroState(INTRO_STATES.EXPLORING);
+    if (progress >= 0.94) {
+      document.body.classList.add('past-car-intro');
+      if (introState !== INTRO_STATES.PAST) setIntroState(INTRO_STATES.PAST);
+    } else {
+      document.body.classList.remove('past-car-intro');
+      if (progress <= 0.01) {
+        if (introState !== INTRO_STATES.ASSEMBLED) setIntroState(INTRO_STATES.ASSEMBLED);
+      } else {
+        if (introState !== INTRO_STATES.EXPLORING) setIntroState(INTRO_STATES.EXPLORING);
+      }
     }
 
     if (hudTelemetry) {
-      if (progress < 0.35) {
+      if (progress <= 0.01) {
+        hudTelemetry.textContent = `03 // DARK FUTURISTIC CRIMSON ENGAGED // ${QUALITY_PROFILES[currentQuality].label}`;
+      } else if (progress < 0.35) {
         hudTelemetry.textContent = `CAMERA SWEEP // PERSPECTIVE FRAMING // ${Math.round(progress * 100)}%`;
       } else if (progress < 0.75) {
         hudTelemetry.textContent = `MACRO WHEEL LOCK // APPROACHING TYRE // ${Math.round(progress * 100)}%`;
@@ -969,27 +1051,40 @@
     }
 
     if (hudIndicator) {
-      hudIndicator.textContent = progress < 0.85 ? `SCROLL TO EXPLORE TYRE · ${Math.round(progress * 100)}%` : `TRANSITIONING INTO AI/ML STUDIO`;
+      if (progress <= 0.01) {
+        hudIndicator.textContent = 'SCROLL TO EXPLORE';
+      } else if (progress < 0.85) {
+        hudIndicator.textContent = `SCROLL TO EXPLORE TYRE · ${Math.round(progress * 100)}%`;
+      } else {
+        hudIndicator.textContent = `TRANSITIONING INTO AI/ML STUDIO`;
+      }
     }
 
-    if (progress >= 0.94) {
-      document.body.classList.add('past-car-intro');
-      if (introState !== INTRO_STATES.PAST) setIntroState(INTRO_STATES.PAST);
-    } else {
-      document.body.classList.remove('past-car-intro');
+    if (progress < 0.94) {
+      markDirty();
     }
   }
 
   function skipToPortfolio(instant) {
+    if (typeof window.__dismissCarLoader === 'function') {
+      window.__dismissCarLoader();
+    }
     setIntroState(INTRO_STATES.PAST);
     removeScrollLockHandlers();
     document.body.classList.add('past-car-intro');
     assembledComponents.forEach(c => c.node.position.copy(c.basePos));
-    solidMaterials.forEach(m => { m.opacity = 1.0; });
-    wireframeMaterials.forEach(m => { m.opacity = 0.0; });
+    solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+    wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
     isAssembled = true;
     isAssembling = false;
     if (assembleStage) assembleStage.classList.add('is-assembled');
+    if (scrollTrack && scrollTrack.style.height !== '240vh') {
+      scrollTrack.style.height = '240vh';
+    }
+    if (isLoaded && !userPrefersReducedMotion && !scrollTriggerInstance) {
+      initScrollTimeline();
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    }
 
     const targetSection = document.getElementById('hero') || document.querySelector('.site-header');
     if (targetSection) {
@@ -1102,8 +1197,17 @@
     if (!camera || !renderer) return;
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const aspect = width / Math.max(1, height);
 
-    camera.aspect = width / height;
+    camera.aspect = aspect;
+    if (!scrollTriggerInstance || scrollTriggerInstance.progress < 0.05) {
+      camera.fov = getResponsiveBaseFov(aspect);
+      if (!isAssembled && !isAssembling) {
+        const initPos = getResponsiveInitialCamPos(aspect);
+        camera.position.set(initPos.x, initPos.y, initPos.z);
+        camera.lookAt(cameraTarget);
+      }
+    }
     camera.updateProjectionMatrix();
 
     const profile = QUALITY_PROFILES[currentQuality] || QUALITY_PROFILES.low;
@@ -1122,11 +1226,11 @@
     markDirty();
   }
 
-  // Render Loop with Demand-Based Rendering for Integrated GPUs
+  // Render Loop with Demand-Based Rendering & Safe Bidirectional Restart
   let lastBreathRender = 0;
   function animate(now) {
-    // Stop animation loop completely once past the car intro
-    if (introState === INTRO_STATES.PAST || document.body.classList.contains('past-car-intro')) {
+    // Pause loop when inactive studio or completely past the car intro
+    if (activeStudio !== 'aiml' || introState === INTRO_STATES.PAST || document.body.classList.contains('past-car-intro')) {
       idleAnimFrame = null;
       return;
     }
@@ -1134,7 +1238,6 @@
     idleAnimFrame = requestAnimationFrame(animate);
 
     if (document.hidden) return;
-    if (scrollTriggerInstance && scrollTriggerInstance.progress >= 1.0) return;
 
     // On medium/high profiles, subtle throttled showroom breathing (~20fps).
     // On low (iGPU) profile, pure demand-based rendering (0% idle GPU/CPU).
@@ -1143,7 +1246,7 @@
         lastBreathRender = now || 0;
         const time = clock ? clock.getElapsedTime() : 0;
         carModel.position.y = Math.sin(time * 1.5) * 0.0025;
-        markDirty();
+        isSceneDirty = true;
       }
     }
 

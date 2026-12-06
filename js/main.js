@@ -174,10 +174,23 @@ function initWorkspaceSwitcher() {
 
   let activeWorkspace = "aiml";
   let videoInitialized = false;
+  const scrollMemory = { aiml: 0, video: 0 };
 
-  function switchWorkspace(target, smoothScroll = true) {
+  function switchWorkspace(target, restoreScroll = true) {
     if (target !== "aiml" && target !== "video") return;
+    if (target === activeWorkspace) return;
+
+    // Save current studio's scroll position before switching
+    scrollMemory[activeWorkspace] = window.scrollY || 0;
     activeWorkspace = target;
+
+    // Notify car intro controller to isolate or restore AI/ML 3D experience
+    if (typeof window.setCarStudioActive === "function") {
+      window.setCarStudioActive(target === "aiml");
+    } else {
+      document.documentElement.setAttribute("data-active-studio", target);
+      document.body.setAttribute("data-active-studio", target);
+    }
 
     tabs.forEach((tab) => {
       const isTarget = tab.dataset.workspace === target;
@@ -230,17 +243,11 @@ function initWorkspaceSwitcher() {
         history.replaceState(null, "", newHash);
       } catch (e) {}
 
-      if (smoothScroll) {
-        const carTrack = document.getElementById("car-scroll-track");
-        if (carTrack && window.scrollY >= carTrack.offsetHeight * 0.5) {
-          const targetEl = target === "video" ? document.getElementById("workspace-video") : document.getElementById("workspace-aiml");
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: "smooth" });
-          } else {
-            window.scrollTo({ top: carTrack.offsetHeight, behavior: "smooth" });
-          }
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      if (restoreScroll) {
+        const targetY = scrollMemory[target] || 0;
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        if (target === "aiml" && typeof window.ScrollTrigger !== "undefined") {
+          window.ScrollTrigger.refresh();
         }
       }
     }, 140);
@@ -743,6 +750,9 @@ function initProjectCoverflow(prefersReducedMotion) {
   const spotlight = document.getElementById("cf-spotlight");
   const items = Array.from(document.querySelectorAll(".cf-item"));
   const indicatorDots = Array.from(document.querySelectorAll("[data-cf-indicator]"));
+  const prevBtn = document.getElementById("cf-prev-btn");
+  const nextBtn = document.getElementById("cf-next-btn");
+  const counterEl = document.getElementById("cf-counter");
   if (!stage || !items.length) return;
 
   const total = items.length;
@@ -794,7 +804,7 @@ function initProjectCoverflow(prefersReducedMotion) {
     const cardW = clamp(w * 0.48, 360, 560);
     return {
       cardW,
-      stepX: cardW * 0.71,
+      stepX: cardW * 0.74,
       dragScale: 340,
       mobile: false
     };
@@ -854,7 +864,7 @@ function initProjectCoverflow(prefersReducedMotion) {
       .join("");
 
     spotlight.innerHTML = `
-      <div>
+      <div class="cf-spotlight-left">
         <div class="project-meta">
           <span class="project-num">${escapeHtml(project.number)}</span>
           <span class="project-type">${escapeHtml(project.category)}</span>
@@ -862,12 +872,28 @@ function initProjectCoverflow(prefersReducedMotion) {
         <h3 class="cf-spotlight-title">${escapeHtml(project.title)}</h3>
         <p class="project-summary">${escapeHtml(project.overview)}</p>
         ${project.disclaimer ? `<p class="prototype-disclaimer">${escapeHtml(project.disclaimer)}</p>` : ""}
+
+        <div class="cf-spotlight-narrative">
+          ${project.problemStatement ? `
+            <div class="cf-narrative-item">
+              <span class="field-label">Problem Addressed</span>
+              <p>${escapeHtml(project.problemStatement)}</p>
+            </div>
+          ` : ""}
+          ${project.proposedSolution ? `
+            <div class="cf-narrative-item">
+              <span class="field-label">Main Solution</span>
+              <p>${escapeHtml(project.proposedSolution)}</p>
+            </div>
+          ` : ""}
+        </div>
+
         <div class="project-cta">${links}</div>
       </div>
 
       <div class="cf-spotlight-right">
         <div>
-          <span class="field-label">Key Highlights</span>
+          <span class="field-label">Key Features</span>
           <ul class="project-features" style="margin-bottom: 0.75rem;">
             ${highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
           </ul>
@@ -907,9 +933,9 @@ function initProjectCoverflow(prefersReducedMotion) {
       const ry = -diff * 30; // 0deg center -> +30deg left, -30deg right
       const scale = 1 - Math.min(1.2, absDiff) * 0.22; // 1.0 center -> 0.78 sides
       const opacity = mobile
-        ? Math.max(0.28, 1 - absDiff * 0.62)
-        : Math.max(0.55, 1 - absDiff * 0.24);
-      const brightness = Math.max(0.66, 1 - absDiff * 0.26);
+        ? Math.max(0.38, 1 - absDiff * 0.52)
+        : Math.max(0.72, 1 - absDiff * 0.18);
+      const brightness = Math.max(0.76, 1 - absDiff * 0.20);
 
       const pos = absDiff < 0.45 ? "center" : diff < 0 ? "left" : "right";
       item.setAttribute("data-pos", pos);
@@ -924,8 +950,15 @@ function initProjectCoverflow(prefersReducedMotion) {
   function syncActiveUI(newActive) {
     activeIndex = newActive;
     indicatorDots.forEach((dot, idx) => {
-      dot.classList.toggle("active", idx === activeIndex);
+      const isAct = idx === activeIndex;
+      dot.classList.toggle("active", isAct);
+      dot.setAttribute("aria-selected", isAct ? "true" : "false");
     });
+    if (counterEl) {
+      const cur = String(activeIndex + 1).padStart(2, "0");
+      const tot = String(total).padStart(2, "0");
+      counterEl.textContent = `${cur} / ${tot}`;
+    }
     const activeId = items[activeIndex]?.getAttribute("data-project-id");
     if (activeId) renderSpotlight(activeId);
   }
@@ -1008,6 +1041,24 @@ function initProjectCoverflow(prefersReducedMotion) {
           if (projectId) openSelectedModal(projectId, item);
         }
       }
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      goToStep(Math.round(targetPos) - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      goToStep(Math.round(targetPos) + 1);
+    });
+  }
+
+  indicatorDots.forEach((dot, idx) => {
+    dot.addEventListener("click", () => {
+      bringIndexToCenter(idx);
     });
   });
 
