@@ -184,12 +184,14 @@ function initWorkspaceSwitcher() {
     scrollMemory[activeWorkspace] = window.scrollY || 0;
     activeWorkspace = target;
 
-    // Notify car intro controller to isolate or restore AI/ML 3D experience
-    if (typeof window.setCarStudioActive === "function") {
-      window.setCarStudioActive(target === "aiml");
-    } else {
-      document.documentElement.setAttribute("data-active-studio", target);
-      document.body.setAttribute("data-active-studio", target);
+    // Immediately pause AI/ML 3D experience when leaving for Video Studio
+    if (target === "video") {
+      if (typeof window.setCarStudioActive === "function") {
+        window.setCarStudioActive(false);
+      } else {
+        document.documentElement.setAttribute("data-active-studio", "video");
+        document.body.setAttribute("data-active-studio", "video");
+      }
     }
 
     tabs.forEach((tab) => {
@@ -246,8 +248,15 @@ function initWorkspaceSwitcher() {
       if (restoreScroll) {
         const targetY = scrollMemory[target] || 0;
         window.scrollTo({ top: targetY, behavior: "instant" });
-        if (target === "aiml" && typeof window.ScrollTrigger !== "undefined") {
-          window.ScrollTrigger.refresh();
+      }
+
+      // Restore AI/ML 3D experience ONLY AFTER panelAiml is visible (hidden = false) and scrollY is restored
+      if (target === "aiml") {
+        if (typeof window.setCarStudioActive === "function") {
+          window.setCarStudioActive(true);
+        } else {
+          document.documentElement.setAttribute("data-active-studio", "aiml");
+          document.body.setAttribute("data-active-studio", "aiml");
         }
       }
     }, 140);

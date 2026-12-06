@@ -134,16 +134,26 @@
         idleAnimFrame = null;
       }
     } else {
-      // Returning to AI/ML Studio: restore lock only if not yet assembled, else restore ScrollTrigger
+      // Returning to AI/ML Studio: panelAiml is now visible; restore lock or ScrollTrigger & scene
       if (isScrollLocked()) {
         document.documentElement.classList.add('car-intro-locked');
         installScrollLockHandlers();
+        markDirty();
       } else {
         document.documentElement.classList.remove('car-intro-locked');
+        if (isAssembled) {
+          assembledComponents.forEach(c => c.node.position.copy(c.basePos));
+          solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+          wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
+        }
         if (scrollTriggerInstance) {
           scrollTriggerInstance.enable(false);
-          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-          updateScrollHUD(scrollTriggerInstance.progress);
+          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh(true);
+          const p = scrollTriggerInstance.progress;
+          if (scrollTriggerInstance.animation) {
+            scrollTriggerInstance.animation.progress(p);
+          }
+          updateScrollHUD(p);
         }
         markDirty();
       }
