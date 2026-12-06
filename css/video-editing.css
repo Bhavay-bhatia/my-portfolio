@@ -478,6 +478,7 @@ code {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: layout paint;
 }
 
 .anamorphic-sweep {
@@ -495,7 +496,9 @@ code {
     transparent 100%
   );
   filter: blur(48px);
-  transform: rotate(-6deg);
+  transform: translateX(-4%) rotate(-6deg) scaleY(0.95);
+  will-change: transform;
+  contain: layout style;
   animation: sweepDrift 10s ease-in-out infinite alternate;
 }
 

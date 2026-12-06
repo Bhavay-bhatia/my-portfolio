@@ -13,8 +13,16 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
-  <link rel="stylesheet" href="css/video-editing.css?v=3.2" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+  <link rel="stylesheet" href="css/video-editing.min.css?v=3.4" />
 </head>
 <body class="standalone-video-studio">
   <div class="film-grain" aria-hidden="true"></div>
@@ -351,7 +359,7 @@
     </div>
   </div>
 
-  <script src="js/video-edits-data.js?v=3.2"></script>
-  <script src="js/video-editing.js?v=3.2"></script>
+  <script defer src="js/video-edits-data.min.js?v=3.4"></script>
+  <script defer src="js/video-editing.min.js?v=3.4"></script>
 </body>
 </html>

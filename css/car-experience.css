@@ -119,6 +119,8 @@ html[data-active-studio="video"] main {
   letter-spacing: -0.04em;
   line-height: 0.88;
   min-height: 1.8em;
+  width: 100%;
+  contain: layout style;
   text-transform: uppercase;
   color: rgba(244, 244, 242, 0.16);
   white-space: nowrap;

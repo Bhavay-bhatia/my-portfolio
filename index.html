@@ -17,9 +17,10 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
       rel="stylesheet" />
   </noscript>
-  <link rel="stylesheet" href="css/styles.css?v=3.3" />
-  <link rel="stylesheet" href="css/video-editing.css?v=3.3" />
-  <link rel="stylesheet" href="css/car-experience.css?v=3.3" />
+  <link rel="stylesheet" href="css/styles.min.css?v=3.4" />
+  <link rel="stylesheet" href="css/video-editing.min.css?v=3.4" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="css/video-editing.min.css?v=3.4" /></noscript>
+  <link rel="stylesheet" href="css/car-experience.min.css?v=3.4" />
   <script>
     /* Immediate pre-paint intro state & scroll-lock initialization */
     (function () {
@@ -643,9 +644,9 @@
                 </button>
 
                 <div class="cf-status-dots" role="tablist" aria-label="Select project">
-                  <button type="button" class="cf-indicator-dot" data-cf-indicator="0" aria-label="Project 01: FlowGuard / SETU"></button>
-                  <button type="button" class="cf-indicator-dot active" data-cf-indicator="1" aria-label="Project 02: Heritage XR"></button>
-                  <button type="button" class="cf-indicator-dot" data-cf-indicator="2" aria-label="Project 03: Nagar Darpan"></button>
+                  <button type="button" role="tab" aria-selected="false" class="cf-indicator-dot" data-cf-indicator="0" aria-label="Project 01: FlowGuard / SETU"></button>
+                  <button type="button" role="tab" aria-selected="true" class="cf-indicator-dot active" data-cf-indicator="1" aria-label="Project 02: Heritage XR"></button>
+                  <button type="button" role="tab" aria-selected="false" class="cf-indicator-dot" data-cf-indicator="2" aria-label="Project 03: Nagar Darpan"></button>
                 </div>
 
                 <span id="cf-counter" class="cf-counter" aria-live="polite">02 / 03</span>
@@ -1285,18 +1286,18 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Three.js & GSAP Engine for 3D Automotive Experience (Deferred for non-blocking FCP/LCP) -->
-  <script defer src="js/vendor/three.min.js?v=3.3"></script>
-  <script defer src="js/vendor/GLTFLoader.js?v=3.3"></script>
-  <script defer src="js/vendor/Reflector.js?v=3.3"></script>
-  <script defer src="js/vendor/gsap.min.js?v=3.3"></script>
-  <script defer src="js/vendor/ScrollTrigger.min.js?v=3.3"></script>
-  <script defer src="js/car-experience.js?v=3.3"></script>
+  <script defer src="js/vendor/three.min.js?v=3.4"></script>
+  <script defer src="js/vendor/GLTFLoader.min.js?v=3.4"></script>
+  <script defer src="js/vendor/Reflector.min.js?v=3.4"></script>
+  <script defer src="js/vendor/gsap.min.js?v=3.4"></script>
+  <script defer src="js/vendor/ScrollTrigger.min.js?v=3.4"></script>
+  <script defer src="js/car-experience.min.js?v=3.4"></script>
 
-  <script defer src="js/skills-data.js?v=3.3"></script>
-  <script defer src="js/projects-data.js?v=3.3"></script>
-  <script defer src="js/video-edits-data.js?v=3.3"></script>
-  <script defer src="js/video-editing.js?v=3.3"></script>
-  <script defer src="js/main.js?v=3.3"></script>
+  <script defer src="js/skills-data.min.js?v=3.4"></script>
+  <script defer src="js/projects-data.min.js?v=3.4"></script>
+  <script defer src="js/video-edits-data.min.js?v=3.4"></script>
+  <script defer src="js/video-editing.min.js?v=3.4"></script>
+  <script defer src="js/main.min.js?v=3.4"></script>
 </body>
 
 </html>
