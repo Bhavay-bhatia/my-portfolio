@@ -148,14 +148,20 @@
         }
         if (scrollTriggerInstance) {
           scrollTriggerInstance.enable(false);
-          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh(true);
-          const p = scrollTriggerInstance.progress;
-          if (scrollTriggerInstance.animation) {
-            scrollTriggerInstance.animation.progress(p);
-          }
-          updateScrollHUD(p);
+          requestAnimationFrame(() => {
+            if (activeStudio !== 'aiml') return;
+            if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+            const trackH = (scrollTrack && scrollTrack.offsetHeight) ? scrollTrack.offsetHeight : Math.round(window.innerHeight * 2.4);
+            const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, trackH)));
+            if (scrollTriggerInstance.animation) {
+              scrollTriggerInstance.animation.progress(p);
+            }
+            updateScrollHUD(p);
+            markDirty();
+          });
+        } else {
+          markDirty();
         }
-        markDirty();
       }
     }
   };
@@ -943,8 +949,8 @@
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: '#car-scroll-track',
-        start: 'top top',
-        end: 'bottom top',
+        start: 0,
+        end: () => (scrollTrack && scrollTrack.offsetHeight ? scrollTrack.offsetHeight : Math.round(window.innerHeight * 2.4)),
         scrub: 0.35, // Responsive bidirectional scrub; ends at exact top edge of #hero
         onUpdate: (self) => {
           if (activeStudio !== 'aiml') return;
