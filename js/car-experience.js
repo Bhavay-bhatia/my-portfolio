@@ -77,6 +77,41 @@
   let isSceneDirty = true;
   let idleAnimFrame = null;
 
+  // Explicit Intro State Machine: 'intro' -> 'assembling' -> 'assembled' -> 'exploring' -> 'past'
+  const INTRO_STATES = {
+    INTRO: 'intro',
+    ASSEMBLING: 'assembling',
+    ASSEMBLED: 'assembled',
+    EXPLORING: 'exploring',
+    PAST: 'past'
+  };
+  let introState = document.documentElement.getAttribute('data-intro-state') || INTRO_STATES.INTRO;
+
+  function isScrollLocked() {
+    return introState === INTRO_STATES.INTRO || introState === INTRO_STATES.ASSEMBLING;
+  }
+
+  function setIntroState(nextState) {
+    introState = nextState;
+    document.documentElement.setAttribute('data-intro-state', nextState);
+    if (document.body) {
+      document.body.setAttribute('data-intro-state', nextState);
+    }
+
+    if (isScrollLocked()) {
+      document.documentElement.classList.add('car-intro-locked');
+      window.scrollTo(0, 0);
+    } else {
+      document.documentElement.classList.remove('car-intro-locked');
+    }
+
+    window.__carIntroState = nextState;
+  }
+
+  window.getCarIntroState = function () {
+    return introState;
+  };
+
   // Assembly State Controller
   const assemblyState = {
     progress: 1.0, // 1.0 = exploded, 0.0 = assembled
@@ -150,6 +185,13 @@
 
     checkReducedMotion();
 
+    // If URL deep-links to a portfolio section below hero, unlock and skip intro cleanly
+    const hash = window.location.hash;
+    if (hash && hash !== '#hero' && hash !== '#') {
+      skipToPortfolio(true);
+      return;
+    }
+
     if (!isWebGLAvailable()) {
       showFallback();
       return;
@@ -159,6 +201,9 @@
       initStaticHero();
       return;
     }
+
+    setIntroState(INTRO_STATES.INTRO);
+    installScrollLockHandlers();
 
     currentQuality = detectBestProfile();
 
@@ -170,8 +215,65 @@
     setupEventListeners();
   }
 
+  // Strict Scroll-Lock Input Blockers (wheel, touchmove, keyboard, scroll guard)
+  const BLOCKED_SCROLL_KEYS = new Set([
+    'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '
+  ]);
+
+  function onLockedWheel(e) {
+    if (!isScrollLocked()) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function onLockedTouchMove(e) {
+    if (!isScrollLocked()) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function onLockedKeyDown(e) {
+    if (!isScrollLocked()) return;
+    if (!BLOCKED_SCROLL_KEYS.has(e.key)) return;
+    // Allow Space/Enter to activate interactive buttons in the intro
+    const active = document.activeElement;
+    if (e.key === ' ' && active && (active.tagName === 'BUTTON' || active.getAttribute('role') === 'button')) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function onLockedScroll() {
+    if (!isScrollLocked()) return;
+    if (window.scrollY !== 0 || window.scrollX !== 0) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  let scrollLockInstalled = false;
+  function installScrollLockHandlers() {
+    if (scrollLockInstalled) return;
+    scrollLockInstalled = true;
+    window.addEventListener('wheel', onLockedWheel, { passive: false, capture: true });
+    window.addEventListener('touchmove', onLockedTouchMove, { passive: false, capture: true });
+    window.addEventListener('keydown', onLockedKeyDown, { capture: true });
+    window.addEventListener('scroll', onLockedScroll, { passive: true });
+  }
+
+  function removeScrollLockHandlers() {
+    if (!scrollLockInstalled) return;
+    scrollLockInstalled = false;
+    window.removeEventListener('wheel', onLockedWheel, { capture: true });
+    window.removeEventListener('touchmove', onLockedTouchMove, { capture: true });
+    window.removeEventListener('keydown', onLockedKeyDown, { capture: true });
+    window.removeEventListener('scroll', onLockedScroll);
+  }
+
   // Fallback for non-WebGL or loading issues
   function showFallback() {
+    setIntroState(INTRO_STATES.PAST);
+    removeScrollLockHandlers();
     if (typeof window.__dismissCarLoader === 'function') {
       window.__dismissCarLoader();
     } else {
@@ -187,7 +289,10 @@
 
   // Static mode for reduced motion
   function initStaticHero() {
+    setIntroState(INTRO_STATES.PAST);
+    removeScrollLockHandlers();
     if (scrollTrack) scrollTrack.style.height = '100vh';
+    document.body.classList.add('past-car-intro');
     initScene();
     initLights();
     initReflectiveFloor();
@@ -195,8 +300,8 @@
       camera.position.set(-3.2, 0.95, -4.2);
       camera.lookAt(cameraTarget);
       assembledComponents.forEach(c => c.node.position.copy(c.basePos));
-      solidMaterials.forEach(m => { m.opacity = 1.0; });
-      wireframeMaterials.forEach(m => { m.opacity = 0.0; });
+      solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+      wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
       isAssembled = true;
       if (assembleStage) assembleStage.style.display = 'none';
       renderer.render(scene, camera);
@@ -219,8 +324,8 @@
     camera.lookAt(cameraTarget);
 
     renderer = new THREE.WebGLRenderer({
-      powerPreference: 'high-performance',
-      antialias: true,
+      powerPreference: currentQuality === 'low' ? 'default' : 'high-performance',
+      antialias: currentQuality !== 'low',
       alpha: true
     });
     renderer.setClearColor(0x08090B, 0);
@@ -271,39 +376,47 @@
     scene.add(chassisGlow);
   }
 
+  let floorGeo = null;
+  function ensureReflectorFloor(size) {
+    if (reflectorFloor || typeof THREE.Reflector !== 'function' || !scene) return;
+    try {
+      const geo = floorGeo || new THREE.PlaneGeometry(48, 48);
+      reflectorFloor = new THREE.Reflector(geo, {
+        clipBias: 0.003,
+        textureWidth: size || 512,
+        textureHeight: size || 512,
+        color: 0x181a20
+      });
+      reflectorFloor.rotation.x = -Math.PI / 2;
+      reflectorFloor.position.y = -0.002;
+      reflectorFloor.visible = true;
+      scene.add(reflectorFloor);
+    } catch (err) {
+      reflectorFloor = null;
+    }
+  }
+
   // Concrete Floor with Integrated GPU Optimization
   function initReflectiveFloor() {
     const floorSize = 48;
-    const geometry = new THREE.PlaneGeometry(floorSize, floorSize);
+    floorGeo = new THREE.PlaneGeometry(floorSize, floorSize);
 
-    // Reflector Floor (Created for Medium/High profiles)
-    if (typeof THREE.Reflector === 'function') {
-      try {
-        reflectorFloor = new THREE.Reflector(geometry, {
-          clipBias: 0.003,
-          textureWidth: 512,
-          textureHeight: 512,
-          color: 0x181a20
+    // Concrete Standard Ground Overlay (lightweight Lambert on iGPU baseline)
+    const groundMat = currentQuality === 'low'
+      ? new THREE.MeshLambertMaterial({
+          color: 0x08090B,
+          transparent: true,
+          opacity: 0.95
+        })
+      : new THREE.MeshStandardMaterial({
+          color: 0x08090B,
+          roughness: 0.38,
+          metalness: 0.82,
+          transparent: true,
+          opacity: 0.95
         });
-        reflectorFloor.rotation.x = -Math.PI / 2;
-        reflectorFloor.position.y = -0.002;
-        reflectorFloor.visible = false; // Enabled only on Med/High
-        scene.add(reflectorFloor);
-      } catch (err) {
-        reflectorFloor = null;
-      }
-    }
 
-    // Concrete Standard Ground Overlay
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x08090B,
-      roughness: 0.38,
-      metalness: 0.82,
-      transparent: true,
-      opacity: 0.95
-    });
-
-    groundMesh = new THREE.Mesh(geometry, groundMat);
+    groundMesh = new THREE.Mesh(floorGeo, groundMat);
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.position.y = -0.001;
     scene.add(groundMesh);
@@ -342,12 +455,15 @@
       }
     }
 
-    // Floor Reflections
+    // Floor Reflections (lazy-created only on Medium/High profiles)
+    if (profile.reflector) {
+      ensureReflectorFloor(profile.reflectorSize);
+    }
     if (reflectorFloor) {
       reflectorFloor.visible = profile.reflector;
-      if (groundMesh) {
-        groundMesh.material.opacity = profile.reflector ? 0.65 : 0.95;
-      }
+    }
+    if (groundMesh) {
+      groundMesh.material.opacity = profile.reflector ? 0.65 : 0.95;
     }
 
     // Update HUD Buttons
@@ -457,7 +573,27 @@
       opacity: 0.0
     });
 
-    // Traverse Car Model Meshes and construct Luminous White Wireframe
+    solidMaterials.push(bodyPaintMat, glassMat, carbonMat, rimMat, tireMat, brakeMat);
+    solidMaterials.forEach(m => { m.visible = false; });
+
+    const wireWhiteMat = new THREE.LineBasicMaterial({
+      color: 0xFFFFFF,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      linewidth: 1
+    });
+    const wireBrakeMat = new THREE.LineBasicMaterial({
+      color: 0x6E0A12,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      linewidth: 1
+    });
+    wireframeMaterials.push(wireWhiteMat, wireBrakeMat);
+
+    // Traverse Car Model Meshes and collect for non-blocking wireframe generation
+    const wireQueue = [];
     carModel.traverse(function (child) {
       if (child.isMesh) {
         child.castShadow = true;
@@ -482,23 +618,28 @@
           child.material = carbonMat;
         }
 
-        solidMaterials.push(child.material);
-
-        // Generate luminous white wireframe counterpart
-        const wireGeo = new THREE.WireframeGeometry(child.geometry);
-        const wireMat = new THREE.LineBasicMaterial({
-          color: (name.includes('brake') || name.includes('caliper')) ? 0x6E0A12 : 0xFFFFFF,
-          transparent: true,
-          opacity: 1.0, // Initial state: 100% white luminous wireframe
-          blending: THREE.AdditiveBlending,
-          linewidth: 1
-        });
-        wireframeMaterials.push(wireMat);
-
-        const wireLine = new THREE.LineSegments(wireGeo, wireMat);
-        child.add(wireLine);
+        const isBrake = name.includes('brake') || name.includes('caliper');
+        wireQueue.push({ child, mat: isBrake ? wireBrakeMat : wireWhiteMat });
       }
     });
+
+    // Build WireframeGeometry in small chunks to avoid main-thread long tasks
+    function buildWireframesBatch(startIdx) {
+      const endIdx = Math.min(startIdx + 12, wireQueue.length);
+      for (let i = startIdx; i < endIdx; i++) {
+        const item = wireQueue[i];
+        const wireGeo = new THREE.WireframeGeometry(item.child.geometry);
+        const wireLine = new THREE.LineSegments(wireGeo, item.mat);
+        item.child.add(wireLine);
+      }
+      if (endIdx < wireQueue.length) {
+        setTimeout(() => buildWireframesBatch(endIdx), 0);
+      } else {
+        finalizeCarSetup();
+      }
+    }
+
+    function finalizeCarSetup() {
 
     // Locate and Rig Wheels & Major Component Nodes for Precision Engineering Assembly
     carModel.traverse(function (node) {
@@ -558,12 +699,16 @@
     // Start rendering
     animate();
     markDirty();
+    }
+
+    buildWireframesBatch(0);
   }
 
   // CLICK INTERACTION: Precision Component Assembly Animation
   function triggerAssembly() {
-    if (isAssembling || isAssembled) return;
+    if (introState !== INTRO_STATES.INTRO || isAssembling || isAssembled) return;
     isAssembling = true;
+    setIntroState(INTRO_STATES.ASSEMBLING);
 
     // Fade out assembly button
     if (assembleStage) {
@@ -580,65 +725,89 @@
     if (typeof gsap === 'undefined') {
       // Fallback
       assembledComponents.forEach(c => c.node.position.copy(c.basePos));
-      solidMaterials.forEach(m => { m.opacity = 1.0; });
-      wireframeMaterials.forEach(m => { m.opacity = 0.0; });
+      solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+      wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
       onAssemblyComplete();
       return;
     }
 
-    const assembleTl = gsap.timeline({
-      onComplete: () => {
+    // Safety watchdog in case GSAP timeline is interrupted
+    const assemblyWatchdog = setTimeout(() => {
+      if (introState === INTRO_STATES.ASSEMBLING) {
+        assembledComponents.forEach(c => c.node.position.copy(c.basePos));
+        solidMaterials.forEach(m => { m.opacity = 1.0; });
+        wireframeMaterials.forEach(m => { m.opacity = 0.0; });
         onAssemblyComplete();
       }
-    });
+    }, 4200);
 
-    // Phase 1: Precision components glide from left and right into zero-offset alignment
-    assembleTl.to(assemblyState, {
-      progress: 0.0,
-      duration: 1.85,
-      ease: 'power3.inOut',
-      onUpdate: () => {
-        assembledComponents.forEach(c => {
-          c.node.position.copy(c.basePos).addScaledVector(c.explodeVec, assemblyState.progress);
-        });
-        markDirty();
-      }
-    }, 0);
+    try {
+      const assembleTl = gsap.timeline({
+        onComplete: () => {
+          clearTimeout(assemblyWatchdog);
+          onAssemblyComplete();
+        }
+      });
 
-    // Subtle camera drift during assembly for cinematic impact
-    assembleTl.to(camera.position, {
-      x: -3.05,
-      y: 0.88,
-      z: -3.95,
-      duration: 1.85,
-      ease: 'power2.inOut',
-      onUpdate: markDirty
-    }, 0);
+      // Phase 1: Precision components glide from left and right into zero-offset alignment
+      assembleTl.to(assemblyState, {
+        progress: 0.0,
+        duration: 1.85,
+        ease: 'power3.inOut',
+        onUpdate: () => {
+          assembledComponents.forEach(c => {
+            c.node.position.copy(c.basePos).addScaledVector(c.explodeVec, assemblyState.progress);
+          });
+          markDirty();
+        }
+      }, 0);
 
-    // Phase 2: Once components dock, dissolve wireframe into satin Matte Red finish
-    assembleTl.to(assemblyState, {
-      wireframeAlpha: 0.0,
-      solidAlpha: 1.0,
-      duration: 1.1,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        wireframeMaterials.forEach(m => { m.opacity = assemblyState.wireframeAlpha; });
-        solidMaterials.forEach(m => { m.opacity = assemblyState.solidAlpha; });
-        markDirty();
-      }
-    }, '-=0.35');
+      // Subtle camera drift during assembly for cinematic impact
+      assembleTl.to(camera.position, {
+        x: -3.05,
+        y: 0.88,
+        z: -3.95,
+        duration: 1.85,
+        ease: 'power2.inOut',
+        onUpdate: markDirty
+      }, 0);
+
+      // Phase 2: Once components dock, dissolve wireframe into satin Matte Red finish
+      assembleTl.to(assemblyState, {
+        wireframeAlpha: 0.0,
+        solidAlpha: 1.0,
+        duration: 1.1,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          const showWire = assemblyState.wireframeAlpha > 0.01;
+          const showSolid = assemblyState.solidAlpha > 0.01;
+          wireframeMaterials.forEach(m => { m.opacity = assemblyState.wireframeAlpha; m.visible = showWire; });
+          solidMaterials.forEach(m => { m.opacity = assemblyState.solidAlpha; m.visible = showSolid; });
+          markDirty();
+        }
+      }, '-=0.35');
+    } catch (err) {
+      clearTimeout(assemblyWatchdog);
+      assembledComponents.forEach(c => c.node.position.copy(c.basePos));
+      solidMaterials.forEach(m => { m.opacity = 1.0; m.visible = true; });
+      wireframeMaterials.forEach(m => { m.opacity = 0.0; m.visible = false; });
+      onAssemblyComplete();
+    }
   }
 
-  // Once assembled, enable scroll track and camera tyre approach
+  // Once assembled, unlock page scrolling and enable camera tyre approach
   function onAssemblyComplete() {
+    if (isAssembled) return;
     isAssembled = true;
     isAssembling = false;
+    setIntroState(INTRO_STATES.ASSEMBLED);
+    removeScrollLockHandlers();
 
     if (hudTelemetry) {
       hudTelemetry.textContent = `03 // DARK FUTURISTIC CRIMSON ENGAGED // ${QUALITY_PROFILES[currentQuality].label}`;
     }
     if (hudIndicator) {
-      hudIndicator.textContent = 'SCROLL DOWN TO APPROACH FRONT TYRE';
+      hudIndicator.textContent = 'SCROLL TO EXPLORE';
     }
 
     const scrollCue = document.getElementById('car-scroll-cue');
@@ -783,7 +952,13 @@
 
   // Update HUD Telemetry based on scroll progress
   function updateScrollHUD(progress) {
-    if (hudTelemetry && isAssembled) {
+    if (!isAssembled) return;
+
+    if (progress > 0.01 && progress < 0.94 && introState !== INTRO_STATES.EXPLORING) {
+      setIntroState(INTRO_STATES.EXPLORING);
+    }
+
+    if (hudTelemetry) {
       if (progress < 0.35) {
         hudTelemetry.textContent = `CAMERA SWEEP // PERSPECTIVE FRAMING // ${Math.round(progress * 100)}%`;
       } else if (progress < 0.75) {
@@ -793,18 +968,42 @@
       }
     }
 
-    if (hudIndicator && isAssembled) {
+    if (hudIndicator) {
       hudIndicator.textContent = progress < 0.85 ? `SCROLL TO EXPLORE TYRE · ${Math.round(progress * 100)}%` : `TRANSITIONING INTO AI/ML STUDIO`;
     }
 
     if (progress >= 0.94) {
       document.body.classList.add('past-car-intro');
+      if (introState !== INTRO_STATES.PAST) setIntroState(INTRO_STATES.PAST);
     } else {
       document.body.classList.remove('past-car-intro');
     }
   }
 
-  // Load and Rig 3D Sports Coupe (Base64 Zero-CORS priority with direct fallback)
+  function skipToPortfolio(instant) {
+    setIntroState(INTRO_STATES.PAST);
+    removeScrollLockHandlers();
+    document.body.classList.add('past-car-intro');
+    assembledComponents.forEach(c => c.node.position.copy(c.basePos));
+    solidMaterials.forEach(m => { m.opacity = 1.0; });
+    wireframeMaterials.forEach(m => { m.opacity = 0.0; });
+    isAssembled = true;
+    isAssembling = false;
+    if (assembleStage) assembleStage.classList.add('is-assembled');
+
+    const targetSection = document.getElementById('hero') || document.querySelector('.site-header');
+    if (targetSection) {
+      targetSection.scrollIntoView({ behavior: instant ? 'auto' : 'smooth' });
+    } else {
+      window.scrollTo({
+        top: scrollTrack ? scrollTrack.offsetHeight : window.innerHeight,
+        behavior: instant ? 'auto' : 'smooth'
+      });
+    }
+  }
+  window.__skipCarIntro = () => skipToPortfolio(false);
+
+  // Load and Rig 3D Sports Coupe (Async GLB on HTTP/HTTPS, lazy Base64 fallback on file:///)
   function loadCarModel(onDone) {
     const loader = new THREE.GLTFLoader();
 
@@ -817,11 +1016,10 @@
       showFallback();
     }
 
-    // PRIORITY 1: Pre-bundled Base64 Data (Zero-CORS, Instant, Works on file:/// and web)
-    if (window.SPORTS_COUPE_GLB_BASE64) {
+    function parseBase64Bundle() {
       base64ToArrayBufferAsync(window.SPORTS_COUPE_GLB_BASE64, (err, arrayBuffer) => {
         if (err || !arrayBuffer) {
-          directFileLoad();
+          handleLoadFailure(err || new Error('Empty base64 buffer'));
           return;
         }
         try {
@@ -830,15 +1028,25 @@
           handleLoadFailure(parseErr);
         }
       });
+    }
+
+    // On file:///, dynamically load base64 bundle to bypass CORS without bloating HTTP payloads
+    if (window.location.protocol === 'file:') {
+      if (window.SPORTS_COUPE_GLB_BASE64) {
+        parseBase64Bundle();
+      } else {
+        const s = document.createElement('script');
+        s.src = 'js/models/sports-coupe-base64.js?v=3.3';
+        s.async = true;
+        s.onload = parseBase64Bundle;
+        s.onerror = () => loader.load('assets/models/sports-coupe.glb', handleLoadSuccess, null, handleLoadFailure);
+        document.body.appendChild(s);
+      }
       return;
     }
 
-    // PRIORITY 2: Direct file load (for HTTP/HTTPS web servers)
-    function directFileLoad() {
-      loader.load('assets/models/sports-coupe.glb', handleLoadSuccess, null, handleLoadFailure);
-    }
-
-    directFileLoad();
+    // On HTTP/HTTPS: load binary GLB asynchronously (zero synchronous JS parse blocking)
+    loader.load('assets/models/sports-coupe.glb', handleLoadSuccess, null, handleLoadFailure);
   }
 
   // Setup Event Listeners
@@ -873,23 +1081,9 @@
 
     // Skip Intro Action
     if (hudSkipBtn) {
-      hudSkipBtn.addEventListener('click', function () {
-        document.body.classList.add('past-car-intro');
-        assembledComponents.forEach(c => c.node.position.copy(c.basePos));
-        solidMaterials.forEach(m => { m.opacity = 1.0; });
-        wireframeMaterials.forEach(m => { m.opacity = 0.0; });
-        isAssembled = true;
-        if (assembleStage) assembleStage.classList.add('is-assembled');
-
-        const targetSection = document.getElementById('hero') || document.querySelector('.site-header');
-        if (targetSection) {
-          targetSection.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.scrollTo({
-            top: scrollTrack ? scrollTrack.offsetHeight : window.innerHeight * 3.4,
-            behavior: 'smooth'
-          });
-        }
+      hudSkipBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        skipToPortfolio(false);
       });
     }
 
@@ -928,24 +1122,31 @@
     markDirty();
   }
 
-  // Render Loop with Demand-Based Throttling for Integrated GPUs
-  function animate() {
-    requestAnimationFrame(animate);
-
-    // If past intro completely or document hidden, skip rendering to consume 0% GPU
-    if (document.hidden) return;
-    if (document.body.classList.contains('past-car-intro')) return;
-    if (scrollTriggerInstance && scrollTriggerInstance.progress >= 1.0) return;
-
-    // Ambient floating suspension breathing while in showroom
-    if (carModel && (!scrollTriggerInstance || scrollTriggerInstance.progress < 0.08)) {
-      const time = clock ? clock.getElapsedTime() : 0;
-      // Gentle floating breathing (0.002 units)
-      carModel.position.y = Math.sin(time * 1.5) * 0.0025;
-      markDirty();
+  // Render Loop with Demand-Based Rendering for Integrated GPUs
+  let lastBreathRender = 0;
+  function animate(now) {
+    // Stop animation loop completely once past the car intro
+    if (introState === INTRO_STATES.PAST || document.body.classList.contains('past-car-intro')) {
+      idleAnimFrame = null;
+      return;
     }
 
-    // Demand-based render
+    idleAnimFrame = requestAnimationFrame(animate);
+
+    if (document.hidden) return;
+    if (scrollTriggerInstance && scrollTriggerInstance.progress >= 1.0) return;
+
+    // On medium/high profiles, subtle throttled showroom breathing (~20fps).
+    // On low (iGPU) profile, pure demand-based rendering (0% idle GPU/CPU).
+    if (currentQuality !== 'low' && carModel && (!scrollTriggerInstance || scrollTriggerInstance.progress < 0.08)) {
+      if (!now || now - lastBreathRender > 50) {
+        lastBreathRender = now || 0;
+        const time = clock ? clock.getElapsedTime() : 0;
+        carModel.position.y = Math.sin(time * 1.5) * 0.0025;
+        markDirty();
+      }
+    }
+
     if (isSceneDirty) {
       renderer.render(scene, camera);
       isSceneDirty = false;

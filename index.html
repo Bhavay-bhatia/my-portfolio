@@ -10,11 +10,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=3.2" />
-  <link rel="stylesheet" href="css/video-editing.css?v=3.2" />
-  <link rel="stylesheet" href="css/car-experience.css?v=3.2" />
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet" />
+  </noscript>
+  <link rel="stylesheet" href="css/styles.css?v=3.3" />
+  <link rel="stylesheet" href="css/video-editing.css?v=3.3" />
+  <link rel="stylesheet" href="css/car-experience.css?v=3.3" />
+  <script>
+    /* Immediate pre-paint intro state & scroll-lock initialization */
+    (function () {
+      var hash = window.location.hash;
+      var deepLink = hash && hash !== '#hero' && hash !== '#';
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!deepLink && !reduced) {
+        document.documentElement.classList.add('car-intro-locked');
+        document.documentElement.setAttribute('data-intro-state', 'intro');
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+      } else {
+        document.documentElement.setAttribute('data-intro-state', 'past');
+      }
+    })();
+  </script>
 </head>
 
 <body>
@@ -25,7 +46,8 @@
       <div id="car-loader-bar"></div>
     </div>
     <div id="car-loader-pct">0%</div>
-    <button type="button" id="car-loader-skip" class="car-skip-btn" style="margin-top: 1.2rem; pointer-events: auto;">Skip Intro ↗</button>
+    <button type="button" id="car-loader-skip" class="car-skip-btn"
+      style="margin-top: 1.2rem; pointer-events: auto;">Skip Intro ↗</button>
   </div>
   <script>
     /* Immediate ticker & safety watchdog: guarantees 0% never freezes and user can skip instantly */
@@ -35,7 +57,7 @@
       var txt = document.getElementById('car-loader-pct');
       var skip = document.getElementById('car-loader-skip');
       var loader = document.getElementById('car-loader');
-      
+
       var ticker = setInterval(function () {
         if (pct < 88) {
           pct += Math.floor(Math.random() * 10) + 7;
@@ -58,7 +80,12 @@
         skip.addEventListener('click', function (e) {
           e.stopPropagation();
           window.__dismissCarLoader();
+          document.documentElement.classList.remove('car-intro-locked');
+          document.documentElement.setAttribute('data-intro-state', 'past');
           document.body.classList.add('past-car-intro');
+          if (typeof window.__skipCarIntro === 'function') {
+            window.__skipCarIntro();
+          }
         });
       }
 
@@ -70,6 +97,9 @@
       }, 3200);
     })();
   </script>
+
+  <!-- Solid Intro Curtain (covers main without hiding <main> landmark from accessibility tree) -->
+  <div id="car-intro-curtain" aria-hidden="true"></div>
 
   <!-- Fixed 3D Canvas Viewport -->
   <div id="car-canvas-container" aria-hidden="true"></div>
@@ -83,7 +113,8 @@
 
   <!-- Interactive Assembly Prompt Floating in Viewport -->
   <div id="car-assemble-stage" class="car-assemble-stage">
-    <button id="car-assemble-btn" class="car-assemble-btn" type="button" aria-label="Click to assemble the 3D sports coupe">
+    <button id="car-assemble-btn" class="car-assemble-btn" type="button"
+      aria-label="Click to assemble the 3D sports coupe">
       <span class="assemble-pulse-dot" aria-hidden="true"></span>
       <span class="assemble-text">CLICK TO ASSEMBLE</span>
       <span class="assemble-arrow" aria-hidden="true">↗</span>
@@ -100,9 +131,12 @@
       <div class="car-hud-controls">
         <div class="car-quality-selector" role="group" aria-label="Graphics Profile Selector">
           <span class="quality-label">GPU:</span>
-          <button type="button" class="quality-btn active" data-quality="low" title="Optimized for Intel UHD/Iris Xe/AMD Integrated GPU">LOW (iGPU)</button>
-          <button type="button" class="quality-btn" data-quality="medium" title="Balanced detail and performance">MED</button>
-          <button type="button" class="quality-btn" data-quality="high" title="Maximum reflections & details">HIGH</button>
+          <button type="button" class="quality-btn active" data-quality="low"
+            title="Optimized for Intel UHD/Iris Xe/AMD Integrated GPU">LOW (iGPU)</button>
+          <button type="button" class="quality-btn" data-quality="medium"
+            title="Balanced detail and performance">MED</button>
+          <button type="button" class="quality-btn" data-quality="high"
+            title="Maximum reflections & details">HIGH</button>
         </div>
         <button id="car-skip-btn" class="car-skip-btn" type="button" aria-label="Skip 3D Intro to Portfolio Content">
           Skip Intro ↗
@@ -197,10 +231,10 @@
               <!-- Workspace Switcher (Preserved) -->
               <div class="editorial-workspace-row">
                 <div class="workspace-switcher" role="tablist" aria-label="Studio Workspace Switcher">
-                  <button type="button" role="tab" class="workspace-tab active" data-workspace="aiml" aria-selected="true"
-                    aria-controls="workspace-aiml" id="tab-aiml">
-                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                      aria-hidden="true">
+                  <button type="button" role="tab" class="workspace-tab active" data-workspace="aiml"
+                    aria-selected="true" aria-controls="workspace-aiml" id="tab-aiml">
+                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" aria-hidden="true">
                       <path
                         d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
                     </svg>
@@ -208,8 +242,8 @@
                   </button>
                   <button type="button" role="tab" class="workspace-tab" data-workspace="video" aria-selected="false"
                     aria-controls="workspace-video" id="tab-video">
-                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                      aria-hidden="true">
+                    <svg class="workspace-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" aria-hidden="true">
                       <polygon points="23 7 16 12 23 17 23 7" />
                       <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
                     </svg>
@@ -246,8 +280,9 @@
                     </svg>
                   </a>
 
-                  <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="icon-btn"
-                    aria-label="LinkedIn" title="LinkedIn Profile">
+                  <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                    target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="LinkedIn"
+                    title="LinkedIn Profile">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path
                         d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.64h.05c.53-1 1.82-2.06 3.75-2.06 4.01 0 4.75 2.64 4.75 6.07V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21h-4V9Z" />
@@ -257,15 +292,16 @@
                   <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="icon-btn"
                     aria-label="Twitter / X" title="Twitter / X Profile">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                      <path
+                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
 
-                  <a href="mailto:bhavaybhatia1153@gmail.com" class="icon-btn"
-                    aria-label="Email" title="Send Email">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <rect width="20" height="16" x="2" y="4" rx="2"/>
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                  <a href="mailto:bhavaybhatia1153@gmail.com" class="icon-btn" aria-label="Email" title="Send Email">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                     </svg>
                   </a>
                 </div>
@@ -278,8 +314,9 @@
               <div class="portrait-stage-wrap">
                 <picture class="portrait-picture">
                   <source srcset="assets/images/bhavay-portrait-cinematic.webp" type="image/webp" />
-                  <img src="assets/images/bhavay-portrait-cinematic.png" alt="Bhavay Bhatia — AI/ML Engineer &amp; Software Developer"
-                    class="portrait-cinematic-img" width="905" height="1024" loading="eager" fetchpriority="high" />
+                  <img src="assets/images/bhavay-portrait-cinematic.png"
+                    alt="Bhavay Bhatia — AI/ML Engineer &amp; Software Developer" class="portrait-cinematic-img"
+                    width="905" height="1024" loading="eager" fetchpriority="high" />
                 </picture>
               </div>
             </div>
@@ -292,7 +329,8 @@
                   <span class="editorial-quote-line" aria-hidden="true"></span>
                 </div>
                 <blockquote class="editorial-quote-text">
-                  <span class="quote-mark" aria-hidden="true">“</span>Engineering practical, intelligent software — transforming ideas into systems that solve real-world problems.
+                  <span class="quote-mark" aria-hidden="true">“</span>Engineering practical, intelligent software —
+                  transforming ideas into systems that solve real-world problems.
                 </blockquote>
                 <div class="editorial-quote-author">
                   <span class="editorial-quote-author-name">Bhavay Bhatia</span>
@@ -801,7 +839,8 @@
                 <span aria-hidden="true">↗</span>
               </a>
 
-              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="contact-item">
+              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                target="_blank" rel="noopener noreferrer" class="contact-item">
                 <span class="contact-link-info">
                   <span class="contact-icon" aria-hidden="true">IN</span>
                   <span>
@@ -908,8 +947,8 @@
               <span>24 FPS · 16:9</span>
             </div>
             <div class="monitor-screen">
-              <img src="assets/images/video-editing-preview.svg?v=3.2" alt="Cinematic video editing timeline monitor preview"
-                width="960" height="540" />
+              <img src="assets/images/video-editing-preview.svg?v=3.2"
+                alt="Cinematic video editing timeline monitor preview" width="960" height="540" />
             </div>
             <div class="waveform-bars" aria-hidden="true">
               <span style="height: 35%"></span>
@@ -1104,9 +1143,11 @@
               <a href="mailto:bhavaybhatia1153@gmail.com" class="btn-ghost">Email</a>
               <a href="https://github.com/Bhavay-bhatia" target="_blank" rel="noopener noreferrer"
                 class="btn-ghost">GitHub ↗</a>
-              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn
+              <a href="https://www.linkedin.com/in/bhavay-bhatia-688859292?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                target="_blank" rel="noopener noreferrer" class="btn-ghost">LinkedIn
                 ↗</a>
-              <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="btn-ghost">Twitter / X ↗</a>
+              <a href="https://x.com/BhavayB0607" target="_blank" rel="noopener noreferrer" class="btn-ghost">Twitter /
+                X ↗</a>
               <button type="button" class="btn-cinema" data-switch-workspace="aiml">⚡ Switch to AI/ML Studio</button>
             </div>
           </div>
@@ -1223,20 +1264,19 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Three.js & GSAP Engine for 3D Automotive Experience -->
-  <script src="js/vendor/three.min.js?v=3.2"></script>
-  <script src="js/vendor/GLTFLoader.js?v=3.2"></script>
-  <script src="js/vendor/Reflector.js?v=3.2"></script>
-  <script src="js/vendor/gsap.min.js?v=3.2"></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=3.2"></script>
-  <script src="js/models/sports-coupe-base64.js?v=3.2"></script>
-  <script src="js/car-experience.js?v=3.2"></script>
+  <!-- Three.js & GSAP Engine for 3D Automotive Experience (Deferred for non-blocking FCP/LCP) -->
+  <script defer src="js/vendor/three.min.js?v=3.3"></script>
+  <script defer src="js/vendor/GLTFLoader.js?v=3.3"></script>
+  <script defer src="js/vendor/Reflector.js?v=3.3"></script>
+  <script defer src="js/vendor/gsap.min.js?v=3.3"></script>
+  <script defer src="js/vendor/ScrollTrigger.min.js?v=3.3"></script>
+  <script defer src="js/car-experience.js?v=3.3"></script>
 
-  <script src="js/skills-data.js?v=3.2"></script>
-  <script src="js/projects-data.js?v=3.2"></script>
-  <script src="js/video-edits-data.js?v=3.2"></script>
-  <script src="js/video-editing.js?v=3.2"></script>
-  <script src="js/main.js?v=3.2"></script>
+  <script defer src="js/skills-data.js?v=3.3"></script>
+  <script defer src="js/projects-data.js?v=3.3"></script>
+  <script defer src="js/video-edits-data.js?v=3.3"></script>
+  <script defer src="js/video-editing.js?v=3.3"></script>
+  <script defer src="js/main.js?v=3.3"></script>
 </body>
 
 </html>

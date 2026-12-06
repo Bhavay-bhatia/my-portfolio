@@ -109,8 +109,12 @@ function initNeuralCanvas(prefersReducedMotion) {
     }
   }
 
+  function isIntroActive() {
+    return document.documentElement.classList.contains("car-intro-locked");
+  }
+
   function tick() {
-    if (!isVisible || prefersReducedMotion) {
+    if (!isVisible || prefersReducedMotion || isIntroActive()) {
       rafId = null;
       return;
     }
@@ -137,14 +141,25 @@ function initNeuralCanvas(prefersReducedMotion) {
       const observer = new IntersectionObserver(
         (entries) => {
           isVisible = entries[0]?.isIntersecting ?? true;
-          if (isVisible && rafId === null) tick();
+          if (isVisible && !isIntroActive() && rafId === null) tick();
         },
         { threshold: 0.05 }
       );
       observer.observe(hero);
     }
 
-    tick();
+    if ("MutationObserver" in window) {
+      const introObs = new MutationObserver(() => {
+        if (!isIntroActive() && isVisible && rafId === null) {
+          tick();
+        }
+      });
+      introObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    if (!isIntroActive()) {
+      tick();
+    }
   }
 }
 

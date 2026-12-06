@@ -1,4 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Defer Video Studio DOM rendering when embedded in hidden tab of index.html
+  const videoPanel = document.getElementById("workspace-video");
+  if (videoPanel && videoPanel.hasAttribute("hidden")) {
+    return;
+  }
+
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   initYear();

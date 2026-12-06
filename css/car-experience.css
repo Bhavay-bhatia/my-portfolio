@@ -3,6 +3,39 @@
  * High-contrast Industrial Atmosphere matching BMW M4 & Wireframe References
  */
 
+/* Intro Scroll Lock & Full-Screen Coverage */
+html.car-intro-locked,
+html.car-intro-locked body {
+  overflow: hidden !important;
+  height: 100% !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+#car-intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #08090B;
+  pointer-events: none;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s ease;
+}
+
+body.past-car-intro #car-intro-curtain,
+body.no-webgl #car-intro-curtain {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.car-intro-locked main,
+html.car-intro-locked .site-header,
+html[data-intro-state="intro"] main,
+html[data-intro-state="assembling"] main,
+html[data-intro-state="assembled"] main {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* 3D Canvas Fixed Viewport */
 #car-canvas-container {
   position: fixed;
@@ -26,7 +59,7 @@
 #car-scroll-track {
   position: relative;
   width: 100%;
-  height: 480vh; /* Delivers fluid, cinematic pacing across all 6 phases */
+  height: 100vh; /* Expands to 340vh only after assembly completes */
   pointer-events: none;
   z-index: 16;
 }
@@ -46,6 +79,7 @@
   pointer-events: none;
   user-select: none;
   padding: 0 1.5rem;
+  contain: layout style;
 }
 
 .car-hero-kicker {
@@ -58,11 +92,12 @@
 }
 
 .car-hero-title {
-  font-family: "Syne", "Space Grotesk", sans-serif;
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: clamp(3.2rem, 9.5vw, 10.5rem);
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 0.88;
+  min-height: 1.8em;
   text-transform: uppercase;
   color: rgba(244, 244, 242, 0.16);
   white-space: nowrap;
